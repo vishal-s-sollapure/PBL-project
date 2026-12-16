@@ -9,54 +9,12 @@ import {
 import {
   normalizeText,
   normalizeIndianPhone,
-  validateEmail,
   validateIndianPhone,
-  validateRole,
   isRequired
 } from '../utils/validation.js';
+import { buildUserProfilePayload } from '../utils/payloads.js';
 
-/**
- * Builds and validates a `users/{uid}` document payload.
- * Exported separately so unit tests can verify invariants without a live Firestore DB.
- */
-export function buildUserProfilePayload({
-  uid,
-  fullName,
-  email,
-  phoneNumber,
-  role,
-  city,
-  locality,
-  contactConsent
-}) {
-  if (!isRequired(uid)) throw new Error('User ID is required.');
-  if (!isRequired(fullName)) throw new Error('Full name is required.');
-
-  const emailErr = validateEmail(email);
-  if (emailErr) throw new Error(emailErr);
-
-  const phoneErr = validateIndianPhone(phoneNumber);
-  if (phoneErr) throw new Error(phoneErr);
-
-  const roleErr = validateRole(role);
-  if (roleErr) throw new Error(roleErr);
-
-  if (!isRequired(city)) throw new Error('City is required.');
-  if (!isRequired(locality)) throw new Error('Area or locality is required.');
-  if (contactConsent !== true) throw new Error('Explicit consent is required.');
-
-  return {
-    uid: normalizeText(uid),
-    fullName: normalizeText(fullName),
-    email: normalizeText(email).toLowerCase(),
-    phoneNumber: normalizeIndianPhone(phoneNumber),
-    role,
-    city: normalizeText(city),
-    locality: normalizeText(locality),
-    isActive: true,
-    contactConsent: Boolean(contactConsent)
-  };
-}
+export { buildUserProfilePayload };
 
 export async function createUserProfile(data) {
   const db = requireDb();

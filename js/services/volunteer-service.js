@@ -6,52 +6,10 @@ import {
   serverTimestamp,
   requireDb
 } from '../firebase/firestore.js';
-import {
-  VOLUNTEER_AVAILABILITIES,
-  VOLUNTEER_TASK_TYPES,
-  normalizeText,
-  normalizeLocationKey,
-  isRequired
-} from '../utils/validation.js';
+import { VOLUNTEER_AVAILABILITIES } from '../utils/validation.js';
+import { buildVolunteerProfilePayload } from '../utils/payloads.js';
 
-export function buildVolunteerProfilePayload({
-  userId,
-  displayName,
-  assistanceTypes = [],
-  city,
-  locality,
-  availability = 'available'
-}) {
-  if (!isRequired(userId)) throw new Error('User ID is required.');
-  if (!isRequired(displayName)) throw new Error('Display name is required.');
-  if (!isRequired(city)) throw new Error('City is required.');
-  if (!isRequired(locality)) throw new Error('Area or locality is required.');
-  if (!VOLUNTEER_AVAILABILITIES.includes(availability)) {
-    throw new Error('Invalid volunteer availability status.');
-  }
-
-  const validTypes = Array.isArray(assistanceTypes)
-    ? assistanceTypes.filter((t) => VOLUNTEER_TASK_TYPES.includes(t))
-    : [];
-
-  if (validTypes.length === 0) {
-    throw new Error('Select at least one assistance category.');
-  }
-
-  const cleanCity = normalizeText(city);
-  const cleanLocality = normalizeText(locality);
-
-  return {
-    userId: normalizeText(userId),
-    displayName: normalizeText(displayName),
-    assistanceTypes: validTypes,
-    city: cleanCity,
-    cityNormalized: normalizeLocationKey(cleanCity),
-    locality: cleanLocality,
-    localityNormalized: normalizeLocationKey(cleanLocality),
-    availability
-  };
-}
+export { buildVolunteerProfilePayload };
 
 export async function upsertVolunteerProfile(uid, data, isNew = false) {
   const db = requireDb();

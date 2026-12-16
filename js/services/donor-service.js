@@ -13,52 +13,11 @@ import {
 } from '../firebase/firestore.js';
 import {
   DONOR_AVAILABILITIES,
-  normalizeText,
-  normalizeLocationKey,
-  validateBloodGroup,
-  isRequired
+  normalizeLocationKey
 } from '../utils/validation.js';
+import { buildDonorProfilePayload } from '../utils/payloads.js';
 
-/**
- * Builds non-sensitive `donorProfiles/{uid}` payload.
- * Never includes phoneNumber, email, or exact street address.
- */
-export function buildDonorProfilePayload({
-  userId,
-  displayName,
-  bloodGroup,
-  availability = 'available',
-  city,
-  locality,
-  contactConsent = true
-}) {
-  if (!isRequired(userId)) throw new Error('User ID is required.');
-  if (!isRequired(displayName)) throw new Error('Display name is required.');
-
-  const bgErr = validateBloodGroup(bloodGroup);
-  if (bgErr) throw new Error(bgErr);
-
-  if (!DONOR_AVAILABILITIES.includes(availability)) {
-    throw new Error('Invalid donor availability status.');
-  }
-  if (!isRequired(city)) throw new Error('City is required.');
-  if (!isRequired(locality)) throw new Error('Approximate locality is required.');
-
-  const cleanCity = normalizeText(city);
-  const cleanLocality = normalizeText(locality);
-
-  return {
-    userId: normalizeText(userId),
-    displayName: normalizeText(displayName),
-    bloodGroup,
-    availability,
-    city: cleanCity,
-    cityNormalized: normalizeLocationKey(cleanCity),
-    locality: cleanLocality,
-    localityNormalized: normalizeLocationKey(cleanLocality),
-    contactConsent: Boolean(contactConsent)
-  };
-}
+export { buildDonorProfilePayload };
 
 export async function upsertDonorProfile(uid, data) {
   const db = requireDb();
