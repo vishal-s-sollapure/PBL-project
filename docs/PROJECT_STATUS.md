@@ -4,6 +4,7 @@
 **Product Brand:** LifeLink  
 **Institution:** Aditya College of Engineering and Technology, Bengaluru  
 **Schedule Window:** December 11, 2026 – January 7, 2027  
+**Live Hosting URL:** `https://lifelink-blood-network-53c1d.web.app`
 
 > **Status Legend:** `NOT STARTED` | `IN PROGRESS` | `IMPLEMENTED` | `TESTED` | `BLOCKED`
 
@@ -16,8 +17,8 @@
 | Phase 1 — Foundation | Dec 11 – Dec 13 | TESTED | Project structure, pure-Node static build + Firebase ESM bundling, design system, core JS utilities, landing page, docs |
 | Phase 2 — Authentication & Profiles | Dec 14 – Dec 18 | IMPLEMENTED | Registration, login, password reset, route guards, user/donor/volunteer services & profile editors; unit & route tests pass |
 | Phase 3 — Blood Requests & Donor Discovery | Dec 19 – Dec 24 | IMPLEMENTED | Find Donors filters, Create Request, Requester & Donor request/response workflows, in-app notifications; unit & route tests pass |
-| Phase 4 — Volunteer & Admin Features | Dec 25 – Dec 30 | IMPLEMENTED | Volunteer tasks, in-app notifications UI, Admin Console + custom-claim script, static security rules verification; 20 unit tests pass |
-| Phase 5 — Testing & Final Deployment | Dec 31 – Jan 7 | NOT STARTED | Live browser E2E & responsive testing, test report, README & documentation finalization, Firebase Hosting deployment |
+| Phase 4 — Volunteer & Admin Features | Dec 25 – Dec 30 | IMPLEMENTED | Volunteer tasks, in-app notifications UI, Admin Console + custom-claim script, static security rules verification |
+| Phase 5 — Testing & Final Deployment | Dec 31 – Jan 7 | TESTED | 23/23 automated tests pass, `README.md` / `testing-report.md` / `demo-checklist.md` finalized, Firestore rules/indexes & Hosting deployed and live routes verified (manual multi-user browser E2E walkthrough remains for demo prep) |
 
 ---
 
@@ -26,13 +27,13 @@
 ### Phase 1 — Foundation
 | Item | State | Notes |
 | --- | --- | --- |
-| Workspace inspection & tool check | TESTED | Node v26.13.1, npm 11.20.0, Git 2.56.0 available; Firebase CLI & Java not installed globally |
+| Workspace inspection & tool check | TESTED | Node v26.13.1, npm 11.20.0, Git 2.56.0, `firebase-tools` CLI available; Java JDK not installed |
 | Project directory & pure-Node build/dev tooling | TESTED | `package.json`, `scripts/build.mjs`, `scripts/dev-server.mjs`, `.gitignore`, `.env.example` |
-| Firebase Hosting & Firestore config files | IMPLEMENTED | `firebase.json`, `firestore.rules`, `firestore.indexes.json` |
+| Firebase Hosting & Firestore config files | TESTED | `firebase.json`, `firestore.rules`, `firestore.indexes.json` deployed to `lifelink-blood-network-53c1d` |
 | Architecture, Schema, Security & Setup Docs | IMPLEMENTED | `docs/architecture.md`, `docs/database-schema.md`, `docs/security.md`, `docs/firebase-setup.md` |
 | CSS Design System & Responsive Layout | IMPLEMENTED | `css/main.css`, `css/components.css`, `css/dashboard.css`, `css/responsive.css` |
 | Core Firebase, Guard & Validation Modules | TESTED | `js/firebase/*`, `js/utils/*`, `js/components/*` |
-| Public Landing Page (`index.html`) & Route Shells | TESTED | Built into `dist/` and verified via HTTP 200 |
+| Public Landing Page (`index.html`) & Route Shells | TESTED | Built into `dist/` and verified via HTTP `200` locally and on live Hosting |
 
 ### Phase 2 — Authentication & Profiles
 | Item | State | Notes |
@@ -66,6 +67,7 @@
 ### Phase 5 — Testing & Deployment
 | Item | State | Notes |
 | --- | --- | --- |
-| Live Browser E2E & Responsive Testing | NOT STARTED | — |
-| Final Documentation (`README.md`, `testing-report.md`, demo checklist) | NOT STARTED | — |
-| Firebase Hosting Deployment | NOT STARTED | Requires `firebase-tools` CLI login/deploy |
+| Automated Unit, Security-Invariant & Build-Integrity Tests | TESTED | 23 / 23 passing via `npm test` |
+| Production `dist/` & Live Firebase Hosting Verification | TESTED | 47 files deployed to `https://lifelink-blood-network-53c1d.web.app`; all clean URLs verified `200` and unknown path `404` |
+| Documentation (`README.md`, `testing-report.md`, `demo-checklist.md`) | IMPLEMENTED | Complete college PBL documentation ready |
+| Live Multi-User Browser Walkthrough & Responsive Visual Check | NOT STARTED | Automated Chrome DevTools check skipped (`DevToolsActivePort` not enabled); perform manual walkthrough using `docs/demo-checklist.md` |

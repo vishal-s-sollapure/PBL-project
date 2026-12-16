@@ -168,7 +168,13 @@ service cloud.firestore {
     // ---------- donorResponses/{responseId} ----------
     // Deterministic doc ID recommended: {requestId}_{donorId} to prevent duplicate responses.
     match /donorResponses/{responseId} {
-      allow read: if isSignedIn() && (
+      allow get: if isSignedIn() && (
+        resource == null
+        || resource.data.donorId == request.auth.uid
+        || resource.data.requesterId == request.auth.uid
+        || isAdmin()
+      );
+      allow list: if isSignedIn() && (
         resource.data.donorId == request.auth.uid
         || resource.data.requesterId == request.auth.uid
         || isAdmin()
@@ -220,7 +226,13 @@ service cloud.firestore {
 
     // ---------- volunteerTasks/{taskId} ----------
     match /volunteerTasks/{taskId} {
-      allow read: if isSignedIn() && (
+      allow get: if isSignedIn() && (
+        resource == null
+        || resource.data.volunteerId == request.auth.uid
+        || resource.data.requesterId == request.auth.uid
+        || isAdmin()
+      );
+      allow list: if isSignedIn() && (
         resource.data.volunteerId == request.auth.uid
         || resource.data.requesterId == request.auth.uid
         || isAdmin()
@@ -251,7 +263,10 @@ service cloud.firestore {
 
     // ---------- notifications/{notificationId} ----------
     match /notifications/{notificationId} {
-      allow read: if isSignedIn() && (
+      allow get: if isSignedIn() && (
+        resource == null || resource.data.recipientId == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (
         resource.data.recipientId == request.auth.uid || isAdmin()
       );
 

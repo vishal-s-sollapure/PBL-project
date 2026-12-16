@@ -42,6 +42,8 @@ Executed via `npm test` (`node --test tests/*.test.js`): **23 / 23 Passed**.
 | --- | --- | --- | --- | --- |
 | `npm run build` | Generates `dist/` with all HTML, CSS, JS, and vendor Firebase ESM files | Built 10 HTML pages and assets cleanly (`exit 0`) | PASS | Verified `FIREBASE_ENV_POPULATED=true` |
 | `dist/` HTTP probe (`127.0.0.1:5180`) | HTTP `200` for all 10 HTML pages, 4 CSS files, `app.js`, `env-config.js`, and 3 Firebase ESM bundles | All 19 URLs returned `200` | PASS | Verified directly on `dist/` |
+| Firebase CLI Deployment (`lifelink-blood-network-53c1d`) | Rules compile, indexes deploy, and 47 `dist/` files publish to Hosting | `Deploy complete!` — `https://lifelink-blood-network-53c1d.web.app` | PASS | Rules, indexes & Hosting live |
+| Live Hosting Route Probe (`https://lifelink-blood-network-53c1d.web.app`) | Clean URLs (`/`, `/login`, `/register`, `/find-donors`, `/create-request`, all 4 dashboards), assets return `200`, unknown route returns `404` | All 13 valid routes returned `200`; `/non-existent-check` returned `404` | PASS | Verified live via HTTPS |
 
 ---
 

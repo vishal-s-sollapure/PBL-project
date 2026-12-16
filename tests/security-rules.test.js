@@ -74,4 +74,7 @@ test('firestore.rules enforces strict security invariants', () => {
 
   // Duplicate donor responses prevented via deterministic responseId
   assert.ok(rules.includes("responseId == (request.resource.data.requestId + '_' + request.auth.uid)"));
+
+  // Deterministic getDoc checks must allow resource == null so existence checks don't fail
+  assert.ok(rules.includes('resource == null'));
 });
