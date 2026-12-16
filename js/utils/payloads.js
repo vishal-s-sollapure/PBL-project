@@ -2,6 +2,8 @@ import {
   DONOR_AVAILABILITIES,
   VOLUNTEER_AVAILABILITIES,
   VOLUNTEER_TASK_TYPES,
+  URGENCY_LEVELS,
+  REQUEST_STATUSES,
   normalizeText,
   normalizeLocationKey,
   normalizeIndianPhone,
@@ -9,6 +11,9 @@ import {
   validateIndianPhone,
   validateRole,
   validateBloodGroup,
+  validateUnits,
+  validateRequiredDate,
+  validateUrgency,
   isRequired
 } from './validation.js';
 
@@ -126,3 +131,174 @@ export function buildVolunteerProfilePayload({
     availability
   };
 }
+
+export function buildBloodRequestPayload({
+  requesterId,
+  requesterName,
+  bloodGroup,
+  hospitalName,
+  city,
+  locality,
+  unitsRequested,
+  requiredDate,
+  urgency = 'normal',
+  notes = '',
+  contactMethod = 'in_app',
+  contactConsent = false,
+  todayIso
+}) {
+  if (!isRequired(requesterId)) throw new Error('Requester account is required.');
+  if (!isRequired(requesterName)) throw new Error('Patient or requester name is required.');
+
+  const bgErr = validateBloodGroup(bloodGroup);
+  if (bgErr) throw new Error(bgErr);
+
+  if (!isRequired(hospitalName)) throw new Error('Hospital name is required.');
+  if (!isRequired(city)) throw new Error('City is required.');
+  if (!isRequired(locality)) throw new Error('Approximate hospital area is required.');
+
+  const unitsNum = Number(unitsRequested);
+  const unitsErr = validateUnits(unitsNum);
+  if (unitsErr) throw new Error(unitsErr);
+
+  const dateErr = validateRequiredDate(requiredDate, todayIso);
+  if (dateErr) throw new Error(dateErr);
+
+  const urgErr = validateUrgency(urgency);
+  if (urgErr) throw new Error(urgErr);
+
+  if (!['in_app', 'consented_phone'].includes(contactMethod)) {
+    throw new Error('Invalid contact method.');
+  }
+  if (contactConsent !== true) {
+    throw new Error('Consent is required to submit a blood request.');
+  }
+
+  const cleanCity = normalizeText(city);
+  const cleanLocality = normalizeText(locality);
+
+  return {
+    requesterId: normalizeText(requesterId),
+    requesterName: normalizeText(requesterName),
+    bloodGroup,
+    hospitalName: normalizeText(hospitalName),
+    city: cleanCity,
+    cityNormalized: normalizeLocationKey(cleanCity),
+    locality: cleanLocality,
+    localityNormalized: normalizeLocationKey(cleanLocality),
+    unitsRequested: unitsNum,
+    requiredDate: normalizeText(requiredDate),
+    urgency,
+    notes: normalizeText(notes).slice(0, 500),
+    contactMethod,
+    contactConsent: true,
+    status: 'open',
+    closedAt: null
+  };
+}
+
+const ALLOWED_REQUEST_TRANSITIONS = {
+  open: ['in_progress', 'fulfilled', 'cancelled'],
+  in_progress: ['fulfilled', 'cancelled'],
+  fulfilled: [],
+  cancelled: []
+};
+
+export function validateRequestStatusTransition(currentStatus, nextStatus) {
+  if (!REQUEST_STATUSES.includes(currentStatus) || !REQUEST_STATUSES.includes(nextStatus)) {
+    return 'Invalid request status.';
+  }
+  const allowed = ALLOWED_REQUEST_TRANSITIONS[currentStatus] || [];
+  if (!allowed.includes(nextStatus)) {
+    return `Cannot change request status from "${currentStatus}" to "${nextStatus}".`;
+  }
+  return null;
+}
+
+export function buildDonorResponsePayload({
+  requestId,
+  donorId,
+  donorName,
+  donorCity,
+  donorLocality,
+  requesterId,
+  responseStatus,
+  shareContact = false,
+  donorPhone = null,
+  note = ''
+}) {
+  if (!isRequired(requestId) || !isRequired(donorId) || !isRequired(requesterId)) {
+    throw new Error('Request, donor, and requester IDs are required.');
+  }
+  if (donorId === requesterId) {
+    throw new Error('You cannot respond as a donor to your own blood request.');
+  }
+  if (!['accepted', 'declined'].includes(responseStatus)) {
+    throw new Error('Response status must be accepted or declined.');
+  }
+
+  const willShare = responseStatus === 'accepted' && Boolean(shareContact);
+
+  return {
+    requestId: normalizeText(requestId),
+    donorId: normalizeText(donorId),
+    donorName: normalizeText(donorName || 'Registered Donor'),
+    donorCity: normalizeText(donorCity || ''),
+    donorLocality: normalizeText(donorLocality || ''),
+    requesterId: normalizeText(requesterId),
+    responseStatus,
+    shareContact: willShare,
+    sharedPhone: willShare && donorPhone ? normalizeIndianPhone(donorPhone) : null,
+    note: normalizeText(note).slice(0, 300)
+  };
+}
+
+export function buildVolunteerTaskPayload({
+  requestId,
+  requesterId,
+  volunteerId,
+  taskType,
+  taskStatus = 'assigned',
+  description = ''
+}) {
+  if (!isRequired(requestId) || !isRequired(requesterId) || !isRequired(volunteerId)) {
+    throw new Error('Request ID, requester ID, and volunteer ID are required.');
+  }
+  if (!VOLUNTEER_TASK_TYPES.includes(taskType)) {
+    throw new Error('Invalid volunteer assistance category.');
+  }
+  if (!['assigned', 'in_progress', 'completed', 'declined'].includes(taskStatus)) {
+    throw new Error('Invalid volunteer task status.');
+  }
+
+  return {
+    requestId: normalizeText(requestId),
+    requesterId: normalizeText(requesterId),
+    volunteerId: normalizeText(volunteerId),
+    taskType,
+    taskStatus,
+    description: normalizeText(description).slice(0, 400)
+  };
+}
+
+export function buildAdminReportPayload({ reportedBy, targetType, targetId, reason }) {
+  if (!isRequired(reportedBy) || !isRequired(targetId)) {
+    throw new Error('Reporter and target ID are required.');
+  }
+  if (!['bloodRequest', 'donorProfile', 'user'].includes(targetType)) {
+    throw new Error('Invalid report target type.');
+  }
+  if (!isRequired(reason)) {
+    throw new Error('Please provide a reason for reporting.');
+  }
+
+  return {
+    reportedBy: normalizeText(reportedBy),
+    targetType,
+    targetId: normalizeText(targetId),
+    reason: normalizeText(reason).slice(0, 500),
+    status: 'pending',
+    reviewedBy: null
+  };
+}
+

@@ -11,16 +11,148 @@
   </head>
   <body>
     <div id="navbar-root"></div>
+
     <main class="container dashboard-shell">
-      <div class="card">
-        <h1>Admin Dashboard</h1>
-        <p class="text-secondary">Admin dashboard scheduled in Phase 4.</p>
+      <div class="dashboard-header">
+        <div>
+          <span class="section-eyebrow">Verified Administrator Console</span>
+          <h1 id="admin-welcome">Loading Administrator Console...</h1>
+          <p class="text-secondary" style="margin-bottom: 0;">
+            Protected by Firebase Auth custom claims (<code>admin: true</code>). Monitor platform records and moderate reports.
+          </p>
+        </div>
+        <button type="button" id="admin-refresh-btn" class="btn btn-outline">Refresh Data</button>
+      </div>
+
+      <!-- 6 Overview KPI Cards -->
+      <div class="kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
+        <div class="kpi-card">
+          <div class="kpi-label">Registered Users</div>
+          <div class="kpi-value" id="kpi-total-users">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Donors</div>
+          <div class="kpi-value" id="kpi-total-donors">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Volunteers</div>
+          <div class="kpi-value" id="kpi-total-volunteers">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Active Requests</div>
+          <div class="kpi-value" id="kpi-active-requests">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Completed Requests</div>
+          <div class="kpi-value" id="kpi-completed-requests">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pending Moderation</div>
+          <div class="kpi-value" id="kpi-pending-reports">0</div>
+        </div>
+      </div>
+
+      <div class="form-grid" style="gap: 1.5rem;">
+        <!-- Pending & Reviewed Reports -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Moderation Queue (Reported Content)</h2>
+              <p class="card-subtitle">Review user-submitted flags for requests, donor profiles, or accounts.</p>
+            </div>
+          </div>
+          <div id="admin-reports-container" class="request-list"></div>
+        </section>
+
+        <!-- Users Directory & Search -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Registered Users</h2>
+              <p class="card-subtitle">Search accounts and activate or deactivate access where authorised.</p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <input type="search" id="admin-user-search" class="form-control" placeholder="Search name, email, city..." style="min-height: 38px; width: 220px;" />
+              <select id="admin-user-role-filter" class="form-control" style="min-height: 38px; width: 150px;">
+                <option value="">All Roles</option>
+                <option value="donor">Donors</option>
+                <option value="requester">Requesters</option>
+                <option value="volunteer">Volunteers</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Location</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Blood Requests Overview -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Blood Requests Overview</h2>
+              <p class="card-subtitle">Monitor and moderate active or historical blood requests.</p>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Hospital</th>
+                  <th>Blood Group</th>
+                  <th>City / Area</th>
+                  <th>Urgency</th>
+                  <th>Status</th>
+                  <th>Created</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-requests-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Donor Profiles Review -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Donor Profiles Review</h2>
+              <p class="card-subtitle">Verify non-sensitive discovery records.</p>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Display Name</th>
+                  <th>Blood Group</th>
+                  <th>City / Locality</th>
+                  <th>Availability</th>
+                  <th>Consent</th>
+                </tr>
+              </thead>
+              <tbody id="admin-donors-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div id="disclaimer-root"></div>
       </div>
     </main>
+
     <div id="footer-root"></div>
-    <script type="module">
-      import { initAppShell } from '/js/app.js';
-      initAppShell();
-    </script>
+    <script type="module" src="/js/pages/admin-dashboard.js"></script>
   </body>
 </html>

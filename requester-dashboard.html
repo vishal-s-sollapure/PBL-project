@@ -27,6 +27,25 @@
         </div>
       </div>
 
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Active Requests</div>
+          <div class="kpi-value" id="kpi-req-active">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Donor Responses</div>
+          <div class="kpi-value" id="kpi-req-responses">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Fulfilled Requests</div>
+          <div class="kpi-value" id="kpi-req-fulfilled">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Cancelled Requests</div>
+          <div class="kpi-value" id="kpi-req-cancelled">0</div>
+        </div>
+      </div>
+
       <div class="dashboard-grid">
         <aside class="card">
           <h2 class="card-title">Your Contact Profile</h2>
@@ -56,22 +75,28 @@
               Save Profile
             </button>
           </form>
+
+          <hr style="border: 0; border-top: 1px solid var(--color-slate-border); margin: 1.5rem 0;" />
+          <h2 class="card-title">Notifications</h2>
+          <div id="requester-notifications-container" class="mt-2"></div>
         </aside>
 
         <div class="form-grid">
           <section class="card">
-            <h2 class="card-title">Active Blood Requests</h2>
-            <p class="card-subtitle">Track open requests and donor responses (Phase 3).</p>
-            <div id="active-requests-container" class="empty-state mt-2">
-              <p style="margin-bottom: 0;">Blood request creation &amp; response tracking activates in Phase 3.</p>
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Active Blood Requests</h2>
+                <p class="card-subtitle">Manage open requests and review consenting donor responses.</p>
+              </div>
+              <a href="/create-request.html" class="btn btn-primary btn-sm">+ New Request</a>
             </div>
+            <div id="active-requests-container" class="request-list"></div>
           </section>
 
           <section class="card">
             <h2 class="card-title">Request History</h2>
-            <div id="request-history-container" class="empty-state mt-2">
-              <p style="margin-bottom: 0;">No closed requests yet.</p>
-            </div>
+            <p class="card-subtitle">Fulfilled and cancelled requests.</p>
+            <div id="request-history-container" class="request-list mt-2"></div>
           </section>
 
           <div id="disclaimer-root"></div>

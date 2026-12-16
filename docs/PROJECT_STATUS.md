@@ -14,10 +14,10 @@
 | Phase | Target Window | Status | Notes |
 | --- | --- | --- | --- |
 | Phase 1 — Foundation | Dec 11 – Dec 13 | TESTED | Project structure, pure-Node static build + Firebase ESM bundling, design system, core JS utilities, landing page, docs |
-| Phase 2 — Authentication & Profiles | Dec 14 – Dec 18 | IMPLEMENTED | Registration, login, password reset, route guards, user/donor/volunteer services & profile editors; unit & route tests pass (live Firebase browser E2E pending Phase 5/live verification) |
-| Phase 3 — Blood Requests & Donor Discovery | Dec 19 – Dec 24 | NOT STARTED | Create/manage blood requests, donor filtering, donor accept/decline responses |
-| Phase 4 — Volunteer & Admin Features | Dec 25 – Dec 30 | NOT STARTED | Volunteer tasks, in-app notifications, admin dashboard, custom-claim admin setup |
-| Phase 5 — Testing & Final Deployment | Dec 31 – Jan 7 | NOT STARTED | Functional/responsive/rules testing, bug fixes, Firebase Hosting deploy, final report |
+| Phase 2 — Authentication & Profiles | Dec 14 – Dec 18 | IMPLEMENTED | Registration, login, password reset, route guards, user/donor/volunteer services & profile editors; unit & route tests pass |
+| Phase 3 — Blood Requests & Donor Discovery | Dec 19 – Dec 24 | IMPLEMENTED | Find Donors filters, Create Request, Requester & Donor request/response workflows, in-app notifications; unit & route tests pass |
+| Phase 4 — Volunteer & Admin Features | Dec 25 – Dec 30 | IMPLEMENTED | Volunteer tasks, in-app notifications UI, Admin Console + custom-claim script, static security rules verification; 20 unit tests pass |
+| Phase 5 — Testing & Final Deployment | Dec 31 – Jan 7 | NOT STARTED | Live browser E2E & responsive testing, test report, README & documentation finalization, Firebase Hosting deployment |
 
 ---
 
@@ -47,23 +47,25 @@
 ### Phase 3 — Blood Requests & Donor Discovery
 | Item | State | Notes |
 | --- | --- | --- |
-| Find Donors (`find-donors.html`) | NOT STARTED | — |
-| Create Blood Request (`create-request.html`) | NOT STARTED | — |
-| Requester Dashboard (`requester-dashboard.html`) | NOT STARTED | — |
-| Donor Dashboard & Responses (`donor-dashboard.html`) | NOT STARTED | — |
+| Request, Response & Notification Services (`js/services/request-service.js`, `notification-service.js`) | TESTED | Unit tests verify request validation, lifecycle transitions, self-response block, and consented-only phone sharing |
+| Find Donors (`find-donors.html`, `js/pages/find-donors.js`) | IMPLEMENTED | Auth-gated discovery with blood group, city, locality, and availability filters; omits phone numbers & exact addresses |
+| Create Blood Request (`create-request.html`, `js/pages/create-request.js`) | IMPLEMENTED | Validates hospital, blood group, units (1–10), non-past date, urgency, contact method, and consent |
+| Requester Dashboard Workflows (`requester-dashboard.html`, `js/pages/requester-dashboard.js`) | IMPLEMENTED | Active requests, inline edit, status transitions (`in_progress`, `fulfilled`, `cancelled`), donor responses list |
+| Donor Dashboard Workflows (`donor-dashboard.html`, `js/pages/donor-dashboard.js`) | IMPLEMENTED | Matching/all open requests view, duplicate-safe accept/decline with optional phone sharing, response history & withdrawal |
 
 ### Phase 4 — Volunteer & Admin Features
 | Item | State | Notes |
 | --- | --- | --- |
-| Volunteer Dashboard (`volunteer-dashboard.html`) | NOT STARTED | — |
-| In-App Notifications | NOT STARTED | — |
-| Admin Dashboard (`admin-dashboard.html`) | NOT STARTED | Requires Firebase Admin custom-claim setup script |
-| Firestore Rules Hardening & Verification | NOT STARTED | — |
+| Volunteer Assistance Tasks (`volunteer-dashboard.html`, `js/pages/volunteer-dashboard.js`, `volunteer-service.js`) | IMPLEMENTED | Claim/decline non-medical assistance tasks (`{requestId}_{volunteerId}`), update status (`in_progress`, `completed`, `declined`), participation history |
+| In-App Notifications UI (`js/components/notifications-panel.js`) | IMPLEMENTED | Integrated across Donor, Requester, and Volunteer dashboards with unread count and mark-read actions |
+| Content Reporting (`submitReport` in `admin-service.js`) | IMPLEMENTED | Donors can flag blood requests into `adminReports` for admin moderation |
+| Admin Dashboard (`admin-dashboard.html`, `js/pages/admin-dashboard.js`, `admin-service.js`) | IMPLEMENTED | Protected by `requireAdmin` custom-claim guard; 6 KPI cards, user search & activation/suspension, report moderation, blood request moderation, donor review |
+| Out-of-Band Admin Provisioning (`scripts/set-admin-claim.mjs`) | IMPLEMENTED | CLI script using `firebase-admin` outside `dist/` |
+| Security Rules Static Invariant Tests (`tests/security-rules.test.js`) | TESTED | Verified no open rules, custom-claim admin gate, role immutability, and clean `dist/` |
 
 ### Phase 5 — Testing & Deployment
 | Item | State | Notes |
 | --- | --- | --- |
-| Unit & Validation Tests | NOT STARTED | — |
-| Responsive & Cross-Browser Verification | NOT STARTED | — |
-| Firebase Security Rules Testing | NOT STARTED | — |
-| Firebase Hosting Deployment | NOT STARTED | Blocked until `firebase-tools` CLI login/deploy |
+| Live Browser E2E & Responsive Testing | NOT STARTED | — |
+| Final Documentation (`README.md`, `testing-report.md`, demo checklist) | NOT STARTED | — |
+| Firebase Hosting Deployment | NOT STARTED | Requires `firebase-tools` CLI login/deploy |

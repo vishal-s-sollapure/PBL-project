@@ -11,16 +11,97 @@
   </head>
   <body>
     <div id="navbar-root"></div>
+
     <main class="container dashboard-shell">
-      <div class="card">
-        <h1>Find Potential Blood Donors</h1>
-        <p class="text-secondary">Donor discovery module scheduled in Phase 3.</p>
+      <div class="dashboard-header">
+        <div>
+          <span class="section-eyebrow">Donor Discovery</span>
+          <h1>Find Potential Blood Donors</h1>
+          <p class="text-secondary" style="margin-bottom: 0;">
+            Filter registered donors by blood group, city, approximate locality, and availability.
+          </p>
+        </div>
+        <a href="/create-request.html" class="btn btn-primary">Submit Blood Request</a>
+      </div>
+
+      <!-- Auth Gate Notice (shown when signed out) -->
+      <section id="auth-required-card" class="card hidden mb-3">
+        <h2 class="card-title">Sign In Required for Donor Discovery</h2>
+        <p class="text-secondary mt-1">
+          To protect donor privacy and prevent automated scraping, donor discovery is available only to signed-in LifeLink users. Phone numbers and exact home addresses are never publicly exposed.
+        </p>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <a href="/login.html?next=%2Ffind-donors.html" class="btn btn-primary">Sign In</a>
+          <a href="/register.html" class="btn btn-outline">Register Account</a>
+        </div>
+      </section>
+
+      <div id="discovery-workspace" class="dashboard-grid hidden">
+        <!-- Filter Sidebar -->
+        <aside class="filter-panel">
+          <h2 class="card-title">Search Filters</h2>
+          <form id="donor-filter-form" class="form-grid mt-2">
+            <div class="form-group">
+              <label for="filter-bloodGroup" class="form-label">Blood Group</label>
+              <select id="filter-bloodGroup" class="form-control">
+                <option value="">All Blood Groups</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="filter-city" class="form-label">City</label>
+              <input type="text" id="filter-city" class="form-control" placeholder="e.g., Bengaluru" />
+            </div>
+
+            <div class="form-group">
+              <label for="filter-locality" class="form-label">Area / Locality</label>
+              <input type="text" id="filter-locality" class="form-control" placeholder="e.g., Yelahanka" />
+            </div>
+
+            <div class="form-group">
+              <label for="filter-availability" class="form-label">Availability</label>
+              <select id="filter-availability" class="form-control">
+                <option value="">Any Availability</option>
+                <option value="available">Available</option>
+                <option value="temporarily_unavailable">Temporarily Unavailable</option>
+                <option value="not_donating">Not Currently Donating</option>
+              </select>
+            </div>
+
+            <div style="display: flex; gap: 0.5rem;">
+              <button type="submit" id="apply-filters-btn" class="btn btn-primary" style="flex: 1;">
+                Search Donors
+              </button>
+              <button type="button" id="reset-filters-btn" class="btn btn-outline">Reset</button>
+            </div>
+          </form>
+
+          <p class="form-hint mt-2" style="margin-bottom: 0;">
+            Blood-group filtering is a discovery aid, not a transfusion compatibility decision. Medical suitability must be confirmed by qualified clinicians.
+          </p>
+        </aside>
+
+        <!-- Results Panel -->
+        <section class="form-grid">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+            <h2 class="card-title" id="results-count">Potential Donors</h2>
+          </div>
+
+          <div id="donor-results-container" class="donor-card-grid"></div>
+          <div id="disclaimer-root" class="mt-2"></div>
+        </section>
       </div>
     </main>
+
     <div id="footer-root"></div>
-    <script type="module">
-      import { initAppShell } from '/js/app.js';
-      initAppShell();
-    </script>
+    <script type="module" src="/js/pages/find-donors.js"></script>
   </body>
 </html>

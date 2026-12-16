@@ -14,15 +14,12 @@ Because client-side code must **never** contain Firebase Admin SDK credentials o
 
 1. Create a standard Firebase Auth user in Firebase Console -> Authentication (or register via the app).
 2. Download a temporary Service Account Key from **Firebase Console -> Project Settings -> Service Accounts** (never commit this file to Git; `.gitignore` already excludes `*firebase-adminsdk*.json` and `serviceAccountKey.json`).
-3. Run a one-time Node.js Admin SDK snippet (outside the `dist/` bundle):
-   ```js
-   import { initializeApp, cert } from 'firebase-admin/app';
-   import { getAuth } from 'firebase-admin/auth';
-   import serviceAccount from './serviceAccountKey.json' with { type: 'json' };
-
-   initializeApp({ credential: cert(serviceAccount) });
-   await getAuth().setCustomUserClaims('<ADMIN_UID>', { admin: true });
+3. Run the privileged provisioning script (`scripts/set-admin-claim.mjs`, never bundled into `dist/`):
+   ```powershell
+   npm install --no-save firebase-admin
+   node scripts/set-admin-claim.mjs --email admin@example.com --key ./serviceAccountKey.json
    ```
+   (Or pass `--uid <ADMIN_UID>` instead of `--email`; pass `--revoke` to remove admin access.)
 4. The promoted admin must sign out and sign back in (or refresh their ID token) so the `admin: true` claim appears in `request.auth.token`.
 5. Delete the temporary service account JSON from disk once provisioning is complete.
 

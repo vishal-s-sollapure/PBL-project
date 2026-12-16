@@ -109,6 +109,11 @@
               </button>
             </form>
           </section>
+
+          <section class="card">
+            <h2 class="card-title">Notifications</h2>
+            <div id="donor-notifications-container" class="mt-2"></div>
+          </section>
         </aside>
 
         <!-- Right Column: Requests & Response History -->
@@ -117,24 +122,27 @@
             <div class="card-header">
               <div>
                 <h2 class="card-title">Relevant Blood Requests</h2>
-                <p class="card-subtitle">Open blood requests matching your group or city (Phase 3).</p>
+                <p class="card-subtitle">Open blood requests where you can coordinate support.</p>
+              </div>
+              <div>
+                <label for="request-scope-filter" class="sr-only">Filter requests</label>
+                <select id="request-scope-filter" class="form-control" style="min-height: 36px; font-size: 0.86rem;">
+                  <option value="matching">Matching my group / city</option>
+                  <option value="all">All active requests</option>
+                </select>
               </div>
             </div>
-            <div id="matching-requests-container" class="empty-state">
-              <p style="margin-bottom: 0;">Matching blood request coordination will activate in Phase 3.</p>
-            </div>
+            <div id="matching-requests-container" class="request-list"></div>
           </section>
 
           <section class="card">
             <div class="card-header">
               <div>
                 <h2 class="card-title">Request Response History</h2>
-                <p class="card-subtitle">Your accepted and declined coordination responses.</p>
+                <p class="card-subtitle">Your accepted, declined, and withdrawn responses.</p>
               </div>
             </div>
-            <div id="response-history-container" class="empty-state">
-              <p style="margin-bottom: 0;">No responses recorded yet.</p>
-            </div>
+            <div id="response-history-container" class="request-list"></div>
           </section>
 
           <div id="disclaimer-root"></div>

@@ -53,27 +53,34 @@ export async function updateDonorAvailability(uid, availability) {
 }
 
 /**
- * Searches donorProfiles using Firestore equality filters and client-side locality prefix/substring match.
+ * Searches donorProfiles using a single-field Firestore equality filter (avoids missing
+ * composite index errors before index deployment) and applies remaining filters cleanly.
  */
 export async function searchDonors({ bloodGroup = '', city = '', locality = '', availability = '' } = {}) {
   const db = requireDb();
+  const cityKey = normalizeLocationKey(city);
+  const localityKey = normalizeLocationKey(locality);
   const constraints = [];
 
-  if (bloodGroup) constraints.push(where('bloodGroup', '==', bloodGroup));
-  if (city) constraints.push(where('cityNormalized', '==', normalizeLocationKey(city)));
-  if (availability) constraints.push(where('availability', '==', availability));
-  constraints.push(limit(100));
+  if (bloodGroup) {
+    constraints.push(where('bloodGroup', '==', bloodGroup));
+  } else if (cityKey) {
+    constraints.push(where('cityNormalized', '==', cityKey));
+  } else if (availability) {
+    constraints.push(where('availability', '==', availability));
+  }
+  constraints.push(limit(200));
 
   const q = query(collection(db, 'donorProfiles'), ...constraints);
   const snap = await getDocs(q);
 
-  const localityKey = normalizeLocationKey(locality);
   const results = [];
   snap.forEach((docSnap) => {
     const item = docSnap.data();
-    if (localityKey && !(item.localityNormalized || '').includes(localityKey)) {
-      return;
-    }
+    if (bloodGroup && item.bloodGroup !== bloodGroup) return;
+    if (cityKey && !(item.cityNormalized || '').includes(cityKey)) return;
+    if (availability && item.availability !== availability) return;
+    if (localityKey && !(item.localityNormalized || '').includes(localityKey)) return;
     results.push(item);
   });
 
