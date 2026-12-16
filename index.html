@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LifeLink — Community Blood Donor &amp; Emergency Volunteer Network</title>
+    <meta
+      name="description"
+      content="LifeLink connects blood donors, people requesting blood, and emergency volunteers across Indian communities through transparent, privacy-first coordination."
+    />
+    <link rel="stylesheet" href="/css/main.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+  </head>
+  <body>
+    <div id="navbar-root"></div>
+
+    <main>
+      <!-- 1 & 2 & 3. Hero Section + Primary Actions -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <span class="section-eyebrow">Community Healthcare Coordination</span>
+            <h1 class="hero-title">
+              Connecting Donors. Supporting Communities. Saving Lives Together.
+            </h1>
+            <p class="hero-lead">
+              <strong>LifeLink</strong> helps families and coordinators discover potential blood donors by blood group and approximate locality, submit structured blood requests, and coordinate with trained community volunteers.
+            </p>
+            <div class="hero-actions">
+              <a href="/find-donors.html" class="btn btn-primary btn-lg">Find Blood Donors</a>
+              <a href="/register.html?role=donor" class="btn btn-outline-crimson btn-lg">Register as a Donor</a>
+              <a href="/create-request.html" class="btn btn-secondary btn-lg">Request Blood</a>
+            </div>
+            <p class="text-secondary" style="font-size: 0.88rem; margin-bottom: 0;">
+              Note: LifeLink coordinates potential donors and volunteers. Donor availability and medical suitability are never guaranteed by the platform and must be confirmed with qualified medical staff.
+            </p>
+          </div>
+
+          <div class="hero-panel">
+            <div class="hero-illustration">
+              <svg viewBox="0 0 420 280" width="100%" height="auto" role="img" aria-label="Healthcare blood donation coordination overview diagram">
+                <rect x="0" y="0" width="420" height="280" rx="12" fill="#F8FAFC" />
+                <!-- Hospital Card -->
+                <rect x="24" y="26" width="172" height="104" rx="10" fill="#FFFFFF" stroke="#E2E8F0" />
+                <rect x="38" y="42" width="32" height="32" rx="8" fill="#FEE2E2" />
+                <path d="M54 49v18M45 58h18" stroke="#B91C1C" stroke-width="2.5" stroke-linecap="round" />
+                <text x="80" y="55" font-size="12" font-weight="700" fill="#0F172A" font-family="sans-serif">Blood Request</text>
+                <text x="80" y="72" font-size="10" fill="#64748B" font-family="sans-serif">Group, Hospital &amp; City</text>
+                <rect x="38" y="88" width="64" height="22" rx="11" fill="#FEF3C7" />
+                <text x="50" y="103" font-size="10" font-weight="600" fill="#92400E" font-family="sans-serif">Urgent</text>
+                <rect x="110" y="88" width="72" height="22" rx="11" fill="#FEE2E2" />
+                <text x="128" y="103" font-size="10" font-weight="700" fill="#B91C1C" font-family="sans-serif">O+ · 2u</text>
+
+                <!-- Donor Card -->
+                <rect x="224" y="26" width="172" height="104" rx="10" fill="#FFFFFF" stroke="#E2E8F0" />
+                <circle cx="254" cy="58" r="16" fill="#D1FAE5" />
+                <path d="M254 49l6 7a8.5 8.5 0 1 1-12 0z" fill="#10B981" />
+                <text x="278" y="55" font-size="12" font-weight="700" fill="#0F172A" font-family="sans-serif">Donor Discovery</text>
+                <text x="278" y="72" font-size="10" fill="#64748B" font-family="sans-serif">Locality &amp; Consent</text>
+                <rect x="238" y="88" width="144" height="22" rx="11" fill="#D1FAE5" />
+                <text x="260" y="103" font-size="10" font-weight="600" fill="#065F46" font-family="sans-serif">Available · Protected</text>
+
+                <!-- Volunteer & Tracking Card -->
+                <rect x="24" y="152" width="372" height="102" rx="10" fill="#FFFFFF" stroke="#E2E8F0" />
+                <rect x="40" y="170" width="34" height="34" rx="8" fill="#CCFBF1" />
+                <circle cx="57" cy="187" r="7" stroke="#0D9488" stroke-width="2" fill="none" />
+                <text x="86" y="183" font-size="12" font-weight="700" fill="#0F172A" font-family="sans-serif">Emergency Volunteer Coordination</text>
+                <text x="86" y="200" font-size="10.5" fill="#64748B" font-family="sans-serif">Donor outreach · Hospital logistics · Status updates</text>
+                <rect x="40" y="218" width="105" height="20" rx="6" fill="#F1F5F9" />
+                <text x="52" y="232" font-size="9.5" font-weight="600" fill="#0F172A" font-family="sans-serif">1. Request Logged</text>
+                <rect x="157" y="218" width="108" height="20" rx="6" fill="#CCFBF1" />
+                <text x="169" y="232" font-size="9.5" font-weight="600" fill="#0F766E" font-family="sans-serif">2. Donor Responds</text>
+                <rect x="277" y="218" width="105" height="20" rx="6" fill="#D1FAE5" />
+                <text x="292" y="232" font-size="9.5" font-weight="600" fill="#065F46" font-family="sans-serif">3. Coordinated</text>
+              </svg>
+            </div>
+            <div id="disclaimer-root" class="mt-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. How It Works -->
+      <section id="how-it-works" class="section">
+        <div class="container">
+          <div class="section-header centered">
+            <span class="section-eyebrow">Workflow</span>
+            <h2>How LifeLink Works</h2>
+            <p class="text-secondary">
+              A transparent, four-step coordination flow connecting community donors, requesters, and volunteers.
+            </p>
+          </div>
+          <div class="grid grid-4">
+            <article class="card">
+              <div class="feature-icon-box" data-icon="userPlus"></div>
+              <h3>1. Register &amp; Consent</h3>
+              <p class="text-secondary">
+                Create an account as a Blood Donor, Requester, or Emergency Volunteer using verified Indian mobile format and city/locality details.
+              </p>
+            </article>
+            <article class="card">
+              <div class="feature-icon-box" data-icon="clipboardList"></div>
+              <h3>2. Submit or Search</h3>
+              <p class="text-secondary">
+                Requesters log hospital blood needs with urgency and units, or search registered potential donors by blood group and city.
+              </p>
+            </article>
+            <article class="card">
+              <div class="feature-icon-box teal" data-icon="heartHandshake"></div>
+              <h3>3. Coordinate Response</h3>
+              <p class="text-secondary">
+                Potential donors accept or decline requests from their dashboard, while volunteers assist with non-medical coordination tasks.
+              </p>
+            </article>
+            <article class="card">
+              <div class="feature-icon-box navy" data-icon="checkCircle"></div>
+              <h3>4. Track &amp; Close</h3>
+              <p class="text-secondary">
+                Requesters monitor real-time responses and close fulfilled or cancelled requests to keep active lists accurate.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Donor Benefits & 6. Emergency Volunteer Information -->
+      <section class="section section-white">
+        <div class="container grid grid-2">
+          <article class="card">
+            <span class="section-eyebrow">For Blood Donors</span>
+            <h2>Why Register as a Donor?</h2>
+            <p class="text-secondary">
+              Maintain control over your availability and privacy while helping your local community stay prepared.
+            </p>
+            <ul class="text-secondary">
+              <li>Set your status anytime: Available, Temporarily Unavailable, or Not Currently Donating.</li>
+              <li>Your phone number is never shown publicly; contact sharing happens only with your explicit consent.</li>
+              <li>View matching requests in your city and respond with one click.</li>
+              <li>Track your response history cleanly in your personal donor dashboard.</li>
+            </ul>
+            <a href="/register.html?role=donor" class="btn btn-primary mt-1">Become a Registered Donor</a>
+          </article>
+
+          <article class="card">
+            <span class="section-eyebrow teal">For Emergency Volunteers</span>
+            <h2>Support Community Coordination</h2>
+            <p class="text-secondary">
+              Emergency volunteers bridge communication gaps without taking on clinical or medical responsibilities.
+            </p>
+            <ul class="text-secondary">
+              <li><strong>Donor coordination:</strong> Help follow up with potential donors and update availability.</li>
+              <li><strong>Hospital coordination:</strong> Assist families with non-medical logistics and directions.</li>
+              <li><strong>Community support:</strong> Organise local awareness and blood camp communication.</li>
+              <li><strong>Request follow-up:</strong> Verify whether open requests are still active or fulfilled.</li>
+            </ul>
+            <a href="/register.html?role=volunteer" class="btn btn-teal mt-1">Join as a Volunteer</a>
+          </article>
+        </div>
+      </section>
+
+      <!-- 7. Application Features -->
+      <section class="section">
+        <div class="container">
+          <div class="section-header centered">
+            <span class="section-eyebrow">Platform Capabilities</span>
+            <h2>Designed for Real Coordination</h2>
+            <p class="text-secondary">
+              Built on Firebase Authentication and Cloud Firestore with role-based dashboards and strict security rules.
+            </p>
+          </div>
+          <div class="grid grid-3">
+            <article class="card">
+              <div class="feature-icon-box" data-icon="search"></div>
+              <h3>Blood Group &amp; Area Search</h3>
+              <p class="text-secondary">
+                Filter potential donors across all eight blood groups (A+, A-, B+, B-, AB+, AB-, O+, O-) by city, locality, and availability.
+              </p>
+            </article>
+            <article class="card">
+              <div class="feature-icon-box" data-icon="bell"></div>
+              <h3>In-App Notifications</h3>
+              <p class="text-secondary">
+                Automatic Firestore notifications alert requesters when a donor responds and keep volunteers informed of assigned coordination tasks.
+              </p>
+            </article>
+            <article class="card">
+              <div class="feature-icon-box teal" data-icon="shieldCheck"></div>
+              <h3>Role-Protected Dashboards</h3>
+              <p class="text-secondary">
+                Dedicated workspaces for Donors, Requesters, Volunteers, and verified Administrators with custom-claim access enforcement.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Safety and Privacy Information -->
+      <section id="safety-privacy" class="section section-white">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-eyebrow teal">Safety &amp; Privacy</span>
+            <h2>Built with Healthcare Privacy in Mind</h2>
+          </div>
+          <div class="grid grid-3">
+            <article class="card card-compact">
+              <h3>No Public Phone Directory</h3>
+              <p class="text-secondary">
+                Personal mobile numbers and email addresses are stored in private user documents accessible only to the account owner and verified administrators.
+              </p>
+            </article>
+            <article class="card card-compact">
+              <h3>Approximate Locations Only</h3>
+              <p class="text-secondary">
+                Donor discovery displays city and general locality (for example, Yelahanka or Indiranagar) rather than exact residential street addresses.
+              </p>
+            </article>
+            <article class="card card-compact">
+              <h3>Medical Safety Boundaries</h3>
+              <p class="text-secondary">
+                Blood-group filtering is a discovery aid only. Licensed hospitals and blood banks must conduct all screening, cross-matching, and transfusions.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Frequently Asked Questions -->
+      <section id="faq" class="section">
+        <div class="container">
+          <div class="section-header centered">
+            <span class="section-eyebrow">FAQ</span>
+            <h2>Frequently Asked Questions</h2>
+          </div>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>Does registering on LifeLink guarantee that a donor will be available?</summary>
+              <p>
+                No. LifeLink helps discover potential donors and coordinate responses, but cannot guarantee donor availability or medical suitability. For critical emergencies, always contact a licensed hospital blood bank or call 112 / 108 directly.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>Is my mobile number visible to everyone on the Find Donors page?</summary>
+              <p>
+                No. Public donor cards only show display name, blood group, city, approximate locality, and availability status. Contact sharing occurs only when you explicitly consent on a request response.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>Does availability status mean a donor is medically eligible to donate?</summary>
+              <p>
+                No. Availability only reflects whether a user is willing to be contacted for coordination. Final medical eligibility must always be determined by qualified healthcare professionals at a licensed blood bank or hospital.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>What do Emergency Volunteers do on LifeLink?</summary>
+              <p>
+                Volunteers support non-medical coordination such as contacting potential donors, assisting with hospital logistics, following up on open requests, and supporting community awareness. They never perform medical procedures.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. Academic Project Information -->
+      <section id="about-project" class="section section-white">
+        <div class="container">
+          <div class="card">
+            <span class="section-eyebrow">Academic PBL Project</span>
+            <h2>Community Blood Donor and Emergency Volunteer Network</h2>
+            <p class="text-secondary">
+              Developed as a College Engineering Problem-Based Learning (PBL) project at <strong>Aditya College of Engineering and Technology, Bengaluru</strong>.
+            </p>
+            <div class="grid grid-4 mt-2">
+              <div>
+                <strong>Vishal S Sollapure</strong>
+                <p class="text-secondary" style="font-size: 0.85rem;">Frontend Architecture &amp; UI/UX</p>
+              </div>
+              <div>
+                <strong>Vinay M Toragol</strong>
+                <p class="text-secondary" style="font-size: 0.85rem;">Firebase Auth &amp; User Profiles</p>
+              </div>
+              <div>
+                <strong>Akash M Hosatti</strong>
+                <p class="text-secondary" style="font-size: 0.85rem;">Blood Requests &amp; Volunteer Module</p>
+              </div>
+              <div>
+                <strong>Darshan S</strong>
+                <p class="text-secondary" style="font-size: 0.85rem;">Testing, Security Rules &amp; Deployment</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="footer-root"></div>
+    <script type="module" src="/js/pages/landing.js"></script>
+  </body>
+</html>

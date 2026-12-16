@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Generated build & vendor bundles
+dist/
+vendor/
+js/firebase/env-config.js
+
+# Environment variables & secrets
+.env
+.env.local
+.env.*.local
+serviceAccountKey.json
+*-firebase-adminsdk-*.json
+
+# Firebase cache & logs
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

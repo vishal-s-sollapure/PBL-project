@@ -1,0 +1,292 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Helper Functions ----------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Trusted admin check via Firebase Auth custom claim (never trust client-supplied role fields)
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    function isActiveUser() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isActive == true;
+    }
+
+    function validRole(role) {
+      return role in ['donor', 'requester', 'volunteer'];
+    }
+
+    function validBloodGroup(bg) {
+      return bg in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+    }
+
+    function validAvailability(avail) {
+      return avail in ['available', 'temporarily_unavailable', 'not_donating'];
+    }
+
+    function validUrgency(urgency) {
+      return urgency in ['normal', 'urgent', 'critical'];
+    }
+
+    function validRequestStatus(status) {
+      return status in ['open', 'in_progress', 'fulfilled', 'cancelled'];
+    }
+
+    function validResponseStatus(status) {
+      return status in ['accepted', 'declined', 'withdrawn'];
+    }
+
+    function validVolunteerTaskStatus(status) {
+      return status in ['assigned', 'in_progress', 'completed', 'declined'];
+    }
+
+    function validVolunteerTaskType(taskType) {
+      return taskType in [
+        'donor_coordination',
+        'hospital_coordination',
+        'community_support',
+        'request_follow_up'
+      ];
+    }
+
+    function nonEmptyString(val, maxLen) {
+      return val is string && val.size() > 0 && val.size() <= maxLen;
+    }
+
+    // ---------- users/{userId} ----------
+    // Private profile data (email, phoneNumber, role, account status).
+    // Readable only by the account owner or a verified admin.
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasAll([
+          'uid', 'fullName', 'email', 'phoneNumber', 'role',
+          'city', 'locality', 'isActive', 'contactConsent', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.uid == userId
+        && validRole(request.resource.data.role)
+        && request.resource.data.isActive == true
+        && request.resource.data.contactConsent is bool
+        && nonEmptyString(request.resource.data.fullName, 120)
+        && nonEmptyString(request.resource.data.email, 160)
+        && request.resource.data.phoneNumber.matches('^[6-9][0-9]{9}$')
+        && nonEmptyString(request.resource.data.city, 80)
+        && nonEmptyString(request.resource.data.locality, 120);
+
+      // Users may update permitted profile fields, but CANNOT change uid, email, role, isActive, or createdAt.
+      allow update: if (
+        isOwner(userId)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.isActive == resource.data.isActive
+        && request.resource.data.createdAt == resource.data.createdAt
+        && nonEmptyString(request.resource.data.fullName, 120)
+        && request.resource.data.phoneNumber.matches('^[6-9][0-9]{9}$')
+        && nonEmptyString(request.resource.data.city, 80)
+        && nonEmptyString(request.resource.data.locality, 120)
+        && request.resource.data.contactConsent is bool
+      ) || (
+        isAdmin()
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.isActive is bool
+      );
+
+      allow delete: if false;
+    }
+
+    // ---------- donorProfiles/{userId} ----------
+    // Contains only non-sensitive discovery metadata (no phone numbers, no exact street address).
+    match /donorProfiles/{userId} {
+      allow read: if isSignedIn();
+
+      allow create: if isOwner(userId)
+        && request.resource.data.userId == userId
+        && nonEmptyString(request.resource.data.displayName, 120)
+        && validBloodGroup(request.resource.data.bloodGroup)
+        && validAvailability(request.resource.data.availability)
+        && nonEmptyString(request.resource.data.city, 80)
+        && nonEmptyString(request.resource.data.locality, 120)
+        && request.resource.data.contactConsent is bool;
+
+      allow update: if isOwner(userId)
+        && request.resource.data.userId == resource.data.userId
+        && nonEmptyString(request.resource.data.displayName, 120)
+        && validBloodGroup(request.resource.data.bloodGroup)
+        && validAvailability(request.resource.data.availability)
+        && nonEmptyString(request.resource.data.city, 80)
+        && nonEmptyString(request.resource.data.locality, 120)
+        && request.resource.data.contactConsent is bool;
+
+      allow delete: if isAdmin();
+    }
+
+    // ---------- bloodRequests/{requestId} ----------
+    match /bloodRequests/{requestId} {
+      allow read: if isSignedIn();
+
+      allow create: if isActiveUser()
+        && request.resource.data.requesterId == request.auth.uid
+        && nonEmptyString(request.resource.data.requesterName, 120)
+        && validBloodGroup(request.resource.data.bloodGroup)
+        && nonEmptyString(request.resource.data.hospitalName, 160)
+        && nonEmptyString(request.resource.data.city, 80)
+        && nonEmptyString(request.resource.data.locality, 120)
+        && request.resource.data.unitsRequested is int
+        && request.resource.data.unitsRequested >= 1
+        && request.resource.data.unitsRequested <= 10
+        && validUrgency(request.resource.data.urgency)
+        && request.resource.data.status == 'open'
+        && request.resource.data.contactConsent is bool;
+
+      allow update: if (
+        isSignedIn()
+        && resource.data.requesterId == request.auth.uid
+        && request.resource.data.requesterId == resource.data.requesterId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validBloodGroup(request.resource.data.bloodGroup)
+        && validUrgency(request.resource.data.urgency)
+        && validRequestStatus(request.resource.data.status)
+        && resource.data.status in ['open', 'in_progress']
+      ) || isAdmin();
+
+      allow delete: if isAdmin();
+    }
+
+    // ---------- donorResponses/{responseId} ----------
+    // Deterministic doc ID recommended: {requestId}_{donorId} to prevent duplicate responses.
+    match /donorResponses/{responseId} {
+      allow read: if isSignedIn() && (
+        resource.data.donorId == request.auth.uid
+        || resource.data.requesterId == request.auth.uid
+        || isAdmin()
+      );
+
+      allow create: if isActiveUser()
+        && responseId == (request.resource.data.requestId + '_' + request.auth.uid)
+        && request.resource.data.donorId == request.auth.uid
+        && exists(/databases/$(database)/documents/bloodRequests/$(request.resource.data.requestId))
+        && get(/databases/$(database)/documents/bloodRequests/$(request.resource.data.requestId)).data.requesterId == request.resource.data.requesterId
+        && get(/databases/$(database)/documents/bloodRequests/$(request.resource.data.requestId)).data.status in ['open', 'in_progress']
+        && request.resource.data.requesterId != request.auth.uid
+        && validResponseStatus(request.resource.data.responseStatus)
+        && request.resource.data.responseStatus in ['accepted', 'declined'];
+
+      allow update: if isSignedIn()
+        && resource.data.donorId == request.auth.uid
+        && request.resource.data.donorId == resource.data.donorId
+        && request.resource.data.requestId == resource.data.requestId
+        && request.resource.data.requesterId == resource.data.requesterId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validResponseStatus(request.resource.data.responseStatus);
+
+      allow delete: if isAdmin();
+    }
+
+    // ---------- volunteerProfiles/{userId} ----------
+    match /volunteerProfiles/{userId} {
+      allow read: if isSignedIn();
+
+      allow create: if isOwner(userId)
+        && request.resource.data.userId == userId
+        && nonEmptyString(request.resource.data.displayName, 120)
+        && nonEmptyString(request.resource.data.city, 80)
+        && nonEmptyString(request.resource.data.locality, 120)
+        && request.resource.data.assistanceTypes is list
+        && request.resource.data.availability in ['available', 'busy', 'unavailable'];
+
+      allow update: if isOwner(userId)
+        && request.resource.data.userId == resource.data.userId
+        && nonEmptyString(request.resource.data.displayName, 120)
+        && nonEmptyString(request.resource.data.city, 80)
+        && nonEmptyString(request.resource.data.locality, 120)
+        && request.resource.data.assistanceTypes is list
+        && request.resource.data.availability in ['available', 'busy', 'unavailable'];
+
+      allow delete: if isAdmin();
+    }
+
+    // ---------- volunteerTasks/{taskId} ----------
+    match /volunteerTasks/{taskId} {
+      allow read: if isSignedIn() && (
+        resource.data.volunteerId == request.auth.uid
+        || resource.data.requesterId == request.auth.uid
+        || isAdmin()
+      );
+
+      allow create: if isActiveUser()
+        && validVolunteerTaskType(request.resource.data.taskType)
+        && validVolunteerTaskStatus(request.resource.data.taskStatus)
+        && (
+          request.resource.data.requesterId == request.auth.uid
+          || request.resource.data.volunteerId == request.auth.uid
+          || isAdmin()
+        );
+
+      allow update: if isSignedIn() && (
+        (
+          resource.data.volunteerId == request.auth.uid
+          && request.resource.data.volunteerId == resource.data.volunteerId
+          && request.resource.data.requestId == resource.data.requestId
+          && request.resource.data.requesterId == resource.data.requesterId
+          && validVolunteerTaskStatus(request.resource.data.taskStatus)
+        )
+        || isAdmin()
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    // ---------- notifications/{notificationId} ----------
+    match /notifications/{notificationId} {
+      allow read: if isSignedIn() && (
+        resource.data.recipientId == request.auth.uid || isAdmin()
+      );
+
+      allow create: if isActiveUser()
+        && nonEmptyString(request.resource.data.recipientId, 128)
+        && nonEmptyString(request.resource.data.title, 120)
+        && nonEmptyString(request.resource.data.message, 500)
+        && request.resource.data.read == false
+        && request.resource.data.senderId == request.auth.uid;
+
+      allow update: if isSignedIn()
+        && resource.data.recipientId == request.auth.uid
+        && request.resource.data.recipientId == resource.data.recipientId
+        && request.resource.data.title == resource.data.title
+        && request.resource.data.message == resource.data.message
+        && request.resource.data.read is bool;
+
+      allow delete: if isOwner(resource.data.recipientId) || isAdmin();
+    }
+
+    // ---------- adminReports/{reportId} ----------
+    match /adminReports/{reportId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.reportedBy == request.auth.uid);
+
+      allow create: if isActiveUser()
+        && request.resource.data.reportedBy == request.auth.uid
+        && request.resource.data.targetType in ['bloodRequest', 'donorProfile', 'user']
+        && nonEmptyString(request.resource.data.targetId, 128)
+        && nonEmptyString(request.resource.data.reason, 500)
+        && request.resource.data.status == 'pending';
+
+      allow update: if isAdmin()
+        && request.resource.data.status in ['pending', 'reviewed', 'resolved', 'dismissed'];
+
+      allow delete: if isAdmin();
+    }
+  }
+}

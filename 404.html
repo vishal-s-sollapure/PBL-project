@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page Not Found — LifeLink</title>
+    <link rel="stylesheet" href="/css/main.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+  </head>
+  <body>
+    <div id="navbar-root"></div>
+    <main class="container auth-wrapper">
+      <div class="card auth-card text-center">
+        <span class="section-eyebrow">404</span>
+        <h1>Page Not Found</h1>
+        <p class="text-secondary">
+          The page you requested does not exist or may have moved.
+        </p>
+        <div class="mt-2" style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+          <a href="/index.html" class="btn btn-primary">Return Home</a>
+          <a href="/find-donors.html" class="btn btn-outline">Find Blood Donors</a>
+        </div>
+      </div>
+    </main>
+    <div id="footer-root"></div>
+    <script type="module">
+      import { initAppShell } from '/js/app.js';
+      initAppShell();
+    </script>
+  </body>
+</html>
