@@ -8,7 +8,7 @@ import {
   transitionBloodRequestStatus
 } from '../services/request-service.js';
 import { mapFirestoreError } from '../firebase/firestore.js';
-import { isRequired, validateIndianPhone } from '../utils/validation.js';
+import { isRequired, validateIndianPhone, getLocalTodayIso } from '../utils/validation.js';
 import {
   escapeHtml,
   formatDate,
@@ -101,7 +101,7 @@ function renderActiveRequests(requests, responsesByReqId) {
       const findMatchesUrl = `/find-donors.html?bloodGroup=${encodeURIComponent(
         req.bloodGroup
       )}&city=${encodeURIComponent(req.city)}`;
-      const todayIso = new Date().toISOString().slice(0, 10);
+      const todayIso = getLocalTodayIso();
 
       return `
         <article class="card card-compact" data-request-id="${escapeHtml(req.id)}">

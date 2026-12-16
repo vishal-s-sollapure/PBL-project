@@ -56,6 +56,8 @@ export async function claimOrDeclineVolunteerTask({
   requesterId,
   volunteerId,
   volunteerName = 'Emergency Volunteer',
+  hospitalName = '',
+  bloodGroup = '',
   taskType,
   taskStatus = 'in_progress',
   description = ''
@@ -65,6 +67,8 @@ export async function claimOrDeclineVolunteerTask({
     requestId,
     requesterId,
     volunteerId,
+    hospitalName,
+    bloodGroup,
     taskType,
     taskStatus,
     description

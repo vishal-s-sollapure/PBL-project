@@ -2,6 +2,7 @@ import {
   collection,
   doc,
   addDoc,
+  getDoc,
   getDocs,
   updateDoc,
   query,
@@ -68,10 +69,31 @@ export async function listAdminReports(maxItems = 100) {
 
 export async function setUserActiveStatus(uid, isActive) {
   const db = requireDb();
+  const nextActive = Boolean(isActive);
   await updateDoc(doc(db, 'users', uid), {
-    isActive: Boolean(isActive),
+    isActive: nextActive,
     updatedAt: serverTimestamp()
   });
+
+  // Ensure suspended donors/volunteers are hidden from available discovery results
+  if (!nextActive) {
+    const [donorSnap, volSnap] = await Promise.all([
+      getDoc(doc(db, 'donorProfiles', uid)),
+      getDoc(doc(db, 'volunteerProfiles', uid))
+    ]);
+    if (donorSnap.exists()) {
+      await updateDoc(doc(db, 'donorProfiles', uid), {
+        availability: 'not_donating',
+        profileUpdatedAt: serverTimestamp()
+      });
+    }
+    if (volSnap.exists()) {
+      await updateDoc(doc(db, 'volunteerProfiles', uid), {
+        availability: 'unavailable',
+        updatedAt: serverTimestamp()
+      });
+    }
+  }
 }
 
 export async function moderateBloodRequestStatus(requestId, status) {

@@ -100,6 +100,8 @@ service cloud.firestore {
       ) || (
         isAdmin()
         && request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.role == resource.data.role
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.isActive is bool
       );
@@ -121,14 +123,20 @@ service cloud.firestore {
         && nonEmptyString(request.resource.data.locality, 120)
         && request.resource.data.contactConsent is bool;
 
-      allow update: if isOwner(userId)
+      allow update: if (
+        isOwner(userId)
         && request.resource.data.userId == resource.data.userId
         && nonEmptyString(request.resource.data.displayName, 120)
         && validBloodGroup(request.resource.data.bloodGroup)
         && validAvailability(request.resource.data.availability)
         && nonEmptyString(request.resource.data.city, 80)
         && nonEmptyString(request.resource.data.locality, 120)
-        && request.resource.data.contactConsent is bool;
+        && request.resource.data.contactConsent is bool
+      ) || (
+        isAdmin()
+        && request.resource.data.userId == resource.data.userId
+        && validAvailability(request.resource.data.availability)
+      );
 
       allow delete: if isAdmin();
     }
@@ -157,6 +165,12 @@ service cloud.firestore {
         && request.resource.data.requesterId == resource.data.requesterId
         && request.resource.data.createdAt == resource.data.createdAt
         && validBloodGroup(request.resource.data.bloodGroup)
+        && nonEmptyString(request.resource.data.hospitalName, 160)
+        && nonEmptyString(request.resource.data.city, 80)
+        && nonEmptyString(request.resource.data.locality, 120)
+        && request.resource.data.unitsRequested is int
+        && request.resource.data.unitsRequested >= 1
+        && request.resource.data.unitsRequested <= 10
         && validUrgency(request.resource.data.urgency)
         && validRequestStatus(request.resource.data.status)
         && resource.data.status in ['open', 'in_progress']
@@ -192,11 +206,16 @@ service cloud.firestore {
 
       allow update: if isSignedIn()
         && resource.data.donorId == request.auth.uid
+        && resource.data.responseStatus in ['accepted', 'declined']
         && request.resource.data.donorId == resource.data.donorId
         && request.resource.data.requestId == resource.data.requestId
         && request.resource.data.requesterId == resource.data.requesterId
         && request.resource.data.createdAt == resource.data.createdAt
-        && validResponseStatus(request.resource.data.responseStatus);
+        && validResponseStatus(request.resource.data.responseStatus)
+        && (
+          request.resource.data.responseStatus != 'withdrawn'
+          || (request.resource.data.shareContact == false && request.resource.data.sharedPhone == null)
+        );
 
       allow delete: if isAdmin();
     }
@@ -213,13 +232,19 @@ service cloud.firestore {
         && request.resource.data.assistanceTypes is list
         && request.resource.data.availability in ['available', 'busy', 'unavailable'];
 
-      allow update: if isOwner(userId)
+      allow update: if (
+        isOwner(userId)
         && request.resource.data.userId == resource.data.userId
         && nonEmptyString(request.resource.data.displayName, 120)
         && nonEmptyString(request.resource.data.city, 80)
         && nonEmptyString(request.resource.data.locality, 120)
         && request.resource.data.assistanceTypes is list
-        && request.resource.data.availability in ['available', 'busy', 'unavailable'];
+        && request.resource.data.availability in ['available', 'busy', 'unavailable']
+      ) || (
+        isAdmin()
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.availability in ['available', 'busy', 'unavailable']
+      );
 
       allow delete: if isAdmin();
     }
@@ -241,18 +266,27 @@ service cloud.firestore {
       allow create: if isActiveUser()
         && validVolunteerTaskType(request.resource.data.taskType)
         && validVolunteerTaskStatus(request.resource.data.taskStatus)
+        && exists(/databases/$(database)/documents/bloodRequests/$(request.resource.data.requestId))
+        && get(/databases/$(database)/documents/bloodRequests/$(request.resource.data.requestId)).data.requesterId == request.resource.data.requesterId
+        && get(/databases/$(database)/documents/bloodRequests/$(request.resource.data.requestId)).data.status in ['open', 'in_progress']
         && (
-          request.resource.data.requesterId == request.auth.uid
-          || request.resource.data.volunteerId == request.auth.uid
+          (
+            request.resource.data.volunteerId == request.auth.uid
+            && taskId == (request.resource.data.requestId + '_' + request.auth.uid)
+          )
+          || request.resource.data.requesterId == request.auth.uid
           || isAdmin()
         );
 
       allow update: if isSignedIn() && (
         (
           resource.data.volunteerId == request.auth.uid
+          && resource.data.taskStatus in ['assigned', 'in_progress']
           && request.resource.data.volunteerId == resource.data.volunteerId
           && request.resource.data.requestId == resource.data.requestId
           && request.resource.data.requesterId == resource.data.requesterId
+          && request.resource.data.taskType == resource.data.taskType
+          && request.resource.data.createdAt == resource.data.createdAt
           && validVolunteerTaskStatus(request.resource.data.taskStatus)
         )
         || isAdmin()

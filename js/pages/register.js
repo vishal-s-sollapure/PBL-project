@@ -1,5 +1,5 @@
 import { initAppShell } from '../app.js';
-import { registerWithEmail, mapAuthError } from '../firebase/auth.js';
+import { registerWithEmail, logoutUser, mapAuthError } from '../firebase/auth.js';
 import { createUserProfile } from '../services/user-service.js';
 import { upsertDonorProfile } from '../services/donor-service.js';
 import { upsertVolunteerProfile } from '../services/volunteer-service.js';
@@ -166,11 +166,12 @@ form.addEventListener('submit', async (e) => {
   submitBtn.disabled = true;
   submitBtn.textContent = 'Creating account...';
 
+  let createdUser = null;
   try {
-    const user = await registerWithEmail(email.trim(), password, fullName.trim());
+    createdUser = await registerWithEmail(email.trim(), password, fullName.trim());
 
     await createUserProfile({
-      uid: user.uid,
+      uid: createdUser.uid,
       fullName,
       email,
       phoneNumber,
@@ -181,7 +182,7 @@ form.addEventListener('submit', async (e) => {
     });
 
     if (role === 'donor') {
-      await upsertDonorProfile(user.uid, {
+      await upsertDonorProfile(createdUser.uid, {
         displayName: fullName,
         bloodGroup,
         availability: donorAvailability || 'available',
@@ -191,7 +192,7 @@ form.addEventListener('submit', async (e) => {
       });
     } else if (role === 'volunteer') {
       await upsertVolunteerProfile(
-        user.uid,
+        createdUser.uid,
         {
           displayName: fullName,
           assistanceTypes,
@@ -206,6 +207,14 @@ form.addEventListener('submit', async (e) => {
     showToast('Account created successfully. Redirecting to your dashboard...', 'success');
     window.location.replace(getDashboardPathForRole(role, false));
   } catch (error) {
+    // Roll back newly created Auth account if Firestore profile creation failed to avoid orphaned sessions
+    if (createdUser) {
+      try {
+        await createdUser.delete();
+      } catch {
+        await logoutUser();
+      }
+    }
     const message = error?.code?.startsWith('auth/') ? mapAuthError(error) : error.message;
     showAlert(message);
     showToast(message, 'error');

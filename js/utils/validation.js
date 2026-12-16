@@ -94,7 +94,20 @@ export function validateUnits(units) {
   return null;
 }
 
-export function validateRequiredDate(dateStr, todayIso = new Date().toISOString().slice(0, 10)) {
+export function getLocalTodayIso(timeZone = 'Asia/Kolkata') {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(new Date());
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
+export function validateRequiredDate(dateStr, todayIso = getLocalTodayIso()) {
   const clean = normalizeText(dateStr);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
     return 'Please select a valid required date.';

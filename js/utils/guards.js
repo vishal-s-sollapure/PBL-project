@@ -57,16 +57,22 @@ export function requireAuthGuard({ allowedRoles = null, requireAdmin = false, on
       return;
     }
 
+    if (!session.profile && !session.isAdmin) {
+      await logoutUser();
+      window.location.replace('/login.html?incomplete=1');
+      return;
+    }
+
     if (requireAdmin && !session.isAdmin) {
       const fallback = getDashboardPathForRole(session.profile?.role, false);
       window.location.replace(`${fallback}?unauthorized=admin`);
       return;
     }
 
-    if (allowedRoles && !session.isAdmin) {
+    if (allowedRoles) {
       const userRole = session.profile?.role;
       if (!userRole || !allowedRoles.includes(userRole)) {
-        const fallback = getDashboardPathForRole(userRole, false);
+        const fallback = getDashboardPathForRole(userRole, session.isAdmin);
         window.location.replace(fallback);
         return;
       }

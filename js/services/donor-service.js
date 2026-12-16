@@ -64,8 +64,6 @@ export async function searchDonors({ bloodGroup = '', city = '', locality = '', 
 
   if (bloodGroup) {
     constraints.push(where('bloodGroup', '==', bloodGroup));
-  } else if (cityKey) {
-    constraints.push(where('cityNormalized', '==', cityKey));
   } else if (availability) {
     constraints.push(where('availability', '==', availability));
   }

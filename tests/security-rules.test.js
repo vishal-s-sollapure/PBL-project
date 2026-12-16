@@ -77,4 +77,9 @@ test('firestore.rules enforces strict security invariants', () => {
 
   // Deterministic getDoc checks must allow resource == null so existence checks don't fail
   assert.ok(rules.includes('resource == null'));
+
+  // Hardened volunteerTasks create & terminal status locks
+  assert.ok(rules.includes("taskId == (request.resource.data.requestId + '_' + request.auth.uid)"));
+  assert.ok(rules.includes("resource.data.taskStatus in ['assigned', 'in_progress']"));
+  assert.ok(rules.includes('request.resource.data.shareContact == false && request.resource.data.sharedPhone == null'));
 });

@@ -26,12 +26,21 @@ function isSafeInternalNext(path) {
 if (params.get('disabled') === '1') {
   alertBox.innerHTML = '<div><strong>Account Inactive:</strong> Your account has been deactivated by an administrator.</div>';
   alertBox.classList.remove('hidden');
+} else if (params.get('incomplete') === '1') {
+  alertBox.innerHTML = '<div><strong>Profile Incomplete:</strong> No profile record was found for that account. Please register again.</div>';
+  alertBox.classList.remove('hidden');
 }
 
 initAppShell({
-  onSession(session) {
+  async onSession(session) {
     if (session.user && !isSubmitting) {
       if (session.profile && session.profile.isActive === false) return;
+      if (!session.profile && !session.isAdmin) {
+        await logoutUser();
+        alertBox.innerHTML = '<div><strong>Profile Incomplete:</strong> Account profile record not found. Please register again.</div>';
+        alertBox.classList.remove('hidden');
+        return;
+      }
       const target = isSafeInternalNext(nextParam)
         ? nextParam
         : getDashboardPathForRole(session.profile?.role, session.isAdmin);
@@ -112,6 +121,11 @@ loginForm.addEventListener('submit', async (e) => {
     if (profile && profile.isActive === false) {
       await logoutUser();
       throw new Error('This account has been deactivated by an administrator.');
+    }
+
+    if (!profile && !isAdmin) {
+      await logoutUser();
+      throw new Error('Account profile record not found. Please register again.');
     }
 
     showToast('Signed in successfully.', 'success');

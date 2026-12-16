@@ -1,4 +1,5 @@
 import {
+  BLOOD_GROUPS,
   DONOR_AVAILABILITIES,
   VOLUNTEER_AVAILABILITIES,
   VOLUNTEER_TASK_TYPES,
@@ -16,6 +17,8 @@ import {
   validateUrgency,
   isRequired
 } from './validation.js';
+
+const BLOOD_GROUPS_SET = new Set(BLOOD_GROUPS);
 
 export function buildUserProfilePayload({
   uid,
@@ -222,6 +225,8 @@ export function buildDonorResponsePayload({
   donorCity,
   donorLocality,
   requesterId,
+  hospitalName = '',
+  bloodGroup = '',
   responseStatus,
   shareContact = false,
   donorPhone = null,
@@ -246,6 +251,8 @@ export function buildDonorResponsePayload({
     donorCity: normalizeText(donorCity || ''),
     donorLocality: normalizeText(donorLocality || ''),
     requesterId: normalizeText(requesterId),
+    hospitalName: normalizeText(hospitalName).slice(0, 160),
+    bloodGroup: BLOOD_GROUPS_SET.has(bloodGroup) ? bloodGroup : '',
     responseStatus,
     shareContact: willShare,
     sharedPhone: willShare && donorPhone ? normalizeIndianPhone(donorPhone) : null,
@@ -257,6 +264,8 @@ export function buildVolunteerTaskPayload({
   requestId,
   requesterId,
   volunteerId,
+  hospitalName = '',
+  bloodGroup = '',
   taskType,
   taskStatus = 'assigned',
   description = ''
@@ -275,6 +284,8 @@ export function buildVolunteerTaskPayload({
     requestId: normalizeText(requestId),
     requesterId: normalizeText(requesterId),
     volunteerId: normalizeText(volunteerId),
+    hospitalName: normalizeText(hospitalName).slice(0, 160),
+    bloodGroup: BLOOD_GROUPS_SET.has(bloodGroup) ? bloodGroup : '',
     taskType,
     taskStatus,
     description: normalizeText(description).slice(0, 400)

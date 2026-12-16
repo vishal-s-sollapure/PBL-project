@@ -20,7 +20,7 @@ import {
   formatDateTime,
   escapeHtml
 } from '../utils/formatters.js';
-import { isRequired, validateIndianPhone } from '../utils/validation.js';
+import { isRequired, validateIndianPhone, VOLUNTEER_TASK_TYPES } from '../utils/validation.js';
 import { showToast } from '../components/toast.js';
 import { confirmDialog } from '../components/modal.js';
 import { renderNotificationsPanel } from '../components/notifications-panel.js';
@@ -81,6 +81,16 @@ function getTaskStatusBadge(status) {
   return 'badge-warning';
 }
 
+function resolveTaskTitle(task) {
+  const reqMatch = activeRequestsCache.find((r) => r.id === task.requestId);
+  const hospital = task.hospitalName || reqMatch?.hospitalName;
+  const bg = task.bloodGroup || reqMatch?.bloodGroup;
+  if (hospital) {
+    return bg ? `${hospital} (${bg})` : hospital;
+  }
+  return `Request ID: ${task.requestId.slice(0, 8)}...`;
+}
+
 function renderMyTasks(tasks) {
   const active = tasks.filter((t) => t.taskStatus === 'assigned' || t.taskStatus === 'in_progress');
   const history = tasks.filter((t) => t.taskStatus === 'completed' || t.taskStatus === 'declined');
@@ -101,7 +111,7 @@ function renderMyTasks(tasks) {
               <span class="badge ${getTaskStatusBadge(task.taskStatus)}">${escapeHtml(
                 task.taskStatus.replace(/_/g, ' ')
               )}</span>
-              <h3 class="card-title mt-1">Request ID: ${escapeHtml(task.requestId.slice(0, 8))}...</h3>
+              <h3 class="card-title mt-1">${escapeHtml(resolveTaskTitle(task))}</h3>
               ${
                 task.description
                   ? `<p class="text-secondary" style="font-size: 0.88rem; margin: 0.25rem 0 0;">${escapeHtml(
@@ -127,7 +137,8 @@ function renderMyTasks(tasks) {
 
     active.forEach((task) => {
       const card = tasksContainer.querySelector(`[data-task-id="${task.id}"]`);
-      card?.querySelectorAll('[data-task-status]').forEach((btn) => {
+      const actionBtns = card?.querySelectorAll('[data-task-status]') || [];
+      actionBtns.forEach((btn) => {
         btn.addEventListener('click', async () => {
           const next = btn.getAttribute('data-task-status');
           if (next === 'declined') {
@@ -139,14 +150,14 @@ function renderMyTasks(tasks) {
             });
             if (!ok) return;
           }
-          btn.disabled = true;
+          actionBtns.forEach((b) => { b.disabled = true; });
           try {
             await updateVolunteerTaskStatus(task.id, next);
             showToast(`Task updated to ${next.replace(/_/g, ' ')}.`, 'success');
             await loadVolunteerWorkspace();
           } catch (error) {
             showToast(mapFirestoreError(error), 'error');
-            btn.disabled = false;
+            actionBtns.forEach((b) => { b.disabled = false; });
           }
         });
       });
@@ -163,9 +174,9 @@ function renderMyTasks(tasks) {
         <article class="card card-compact">
           <div class="card-header" style="margin-bottom: 0;">
             <div>
-              <strong>${escapeHtml(formatTaskTypeLabel(task.taskType))}</strong>
+              <strong>${escapeHtml(resolveTaskTitle(task))}</strong>
               <p class="form-hint" style="margin: 0.2rem 0 0;">
-                Request: ${escapeHtml(task.requestId.slice(0, 8))}... · Updated: ${escapeHtml(
+                ${escapeHtml(formatTaskTypeLabel(task.taskType))} · Updated: ${escapeHtml(
                   formatDateTime(task.updatedAt || task.createdAt)
                 )}
               </p>
@@ -199,6 +210,7 @@ function renderOpportunities() {
   }
 
   const preferredCategories = currentVolProfile?.assistanceTypes || ['donor_coordination'];
+  const orderedCategories = [...new Set([...preferredCategories, ...VOLUNTEER_TASK_TYPES])];
 
   opportunitiesContainer.innerHTML = list
     .map(
@@ -224,13 +236,9 @@ function renderOpportunities() {
 
         <div class="form-grid" style="gap: 0.55rem; margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px solid var(--color-slate-border);">
           <select class="form-control" data-task-type style="min-height: 38px; font-size: 0.86rem;">
-            ${preferredCategories
+            ${orderedCategories
               .map((cat) => `<option value="${escapeHtml(cat)}">${escapeHtml(formatTaskTypeLabel(cat))}</option>`)
               .join('')}
-            <option value="donor_coordination">Donor Coordination</option>
-            <option value="hospital_coordination">Hospital Coordination</option>
-            <option value="community_support">Community Support</option>
-            <option value="request_follow_up">Request Follow-up</option>
           </select>
           <input type="text" class="form-control" data-task-note maxlength="250" placeholder="Optional coordination note (non-medical)" style="min-height: 38px; font-size: 0.86rem;" />
           <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
@@ -246,13 +254,14 @@ function renderOpportunities() {
   list.forEach((req) => {
     const card = opportunitiesContainer.querySelector(`[data-opp-id="${req.id}"]`);
     if (!card) return;
+    const actionBtns = card.querySelectorAll('[data-opp-action]');
 
-    card.querySelectorAll('[data-opp-action]').forEach((btn) => {
+    actionBtns.forEach((btn) => {
       btn.addEventListener('click', async () => {
         const status = btn.getAttribute('data-opp-action');
         const taskType = card.querySelector('[data-task-type]').value;
         const note = card.querySelector('[data-task-note]').value;
-        btn.disabled = true;
+        actionBtns.forEach((b) => { b.disabled = true; });
 
         try {
           await claimOrDeclineVolunteerTask({
@@ -260,6 +269,8 @@ function renderOpportunities() {
             requesterId: req.requesterId,
             volunteerId: currentUser.uid,
             volunteerName: currentProfile?.fullName || 'Emergency Volunteer',
+            hospitalName: req.hospitalName || '',
+            bloodGroup: req.bloodGroup || '',
             taskType,
             taskStatus: status,
             description: note || `${req.hospitalName} (${req.locality}, ${req.city})`
@@ -273,7 +284,7 @@ function renderOpportunities() {
           await loadVolunteerWorkspace();
         } catch (error) {
           showToast(error.message || mapFirestoreError(error), 'error');
-          btn.disabled = false;
+          actionBtns.forEach((b) => { b.disabled = false; });
         }
       });
     });

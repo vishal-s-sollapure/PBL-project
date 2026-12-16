@@ -63,6 +63,12 @@
   padding: 0;
 }
 
+.nav-menu {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
 .nav-link {
   display: inline-flex;
   align-items: center;

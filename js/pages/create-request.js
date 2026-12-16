@@ -4,6 +4,7 @@ import { createBloodRequest } from '../services/request-service.js';
 import { mapFirestoreError } from '../firebase/firestore.js';
 import {
   isRequired,
+  getLocalTodayIso,
   validateBloodGroup,
   validateUnits,
   validateRequiredDate,
@@ -23,7 +24,7 @@ const alertBox = document.getElementById('request-alert');
 const successBox = document.getElementById('request-success-box');
 const successDashLink = document.getElementById('success-dashboard-link');
 
-const todayIso = new Date().toISOString().slice(0, 10);
+const todayIso = getLocalTodayIso();
 form.requiredDate.min = todayIso;
 form.requiredDate.value = todayIso;
 

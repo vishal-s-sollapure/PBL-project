@@ -46,7 +46,7 @@ export function renderNavbar(targetEl, session = { user: null, profile: null, is
           ${icon('menu', 22)}
         </button>
 
-        <div class="nav-menu" id="primary-nav-menu" style="display: flex; align-items: center; gap: 1rem;">
+        <div class="nav-menu" id="primary-nav-menu">
           <nav aria-label="Primary navigation">
             <ul class="nav-links">
               ${navLinks
@@ -81,26 +81,12 @@ export function renderNavbar(targetEl, session = { user: null, profile: null, is
     </header>
   `;
 
-  // Ensure mobile menu behaves cleanly without inline style override on mobile
   const navMenu = targetEl.querySelector('#primary-nav-menu');
   const toggleBtn = targetEl.querySelector('#nav-toggle-btn');
-
-  const syncMenuStyle = () => {
-    if (window.innerWidth <= 820) {
-      navMenu.style.display = navMenu.classList.contains('open') ? 'flex' : 'none';
-    } else {
-      navMenu.style.display = 'flex';
-      navMenu.classList.remove('open');
-      toggleBtn.setAttribute('aria-expanded', 'false');
-    }
-  };
-  syncMenuStyle();
-  window.addEventListener('resize', syncMenuStyle);
 
   toggleBtn?.addEventListener('click', () => {
     const isOpen = navMenu.classList.toggle('open');
     toggleBtn.setAttribute('aria-expanded', String(isOpen));
-    syncMenuStyle();
   });
 
   targetEl.querySelector('#nav-logout-btn')?.addEventListener('click', async () => {

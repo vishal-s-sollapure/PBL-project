@@ -9,7 +9,8 @@ import {
   validateRole,
   validateUnits,
   validateRequiredDate,
-  validateUrgency
+  validateUrgency,
+  getLocalTodayIso
 } from '../js/utils/validation.js';
 
 test('validateEmail accepts valid emails and rejects invalid ones', () => {
@@ -66,4 +67,8 @@ test('validateUrgency validates permitted levels', () => {
   assert.equal(validateUrgency('urgent'), null);
   assert.equal(validateUrgency('critical'), null);
   assert.notEqual(validateUrgency('immediate'), null);
+});
+
+test('getLocalTodayIso returns YYYY-MM-DD format in Asia/Kolkata', () => {
+  assert.match(getLocalTodayIso(), /^\d{4}-\d{2}-\d{2}$/);
 });

@@ -202,13 +202,14 @@ function renderMatchingRequests() {
         showToast(error.message || mapFirestoreError(error), 'error');
       }
     });
-    card.querySelectorAll('[data-respond]').forEach((btn) => {
+    const respondBtns = card.querySelectorAll('[data-respond]');
+    respondBtns.forEach((btn) => {
       btn.addEventListener('click', async () => {
         const status = btn.getAttribute('data-respond');
         const shareContact = Boolean(card.querySelector('[data-share-contact]')?.checked);
         const note = card.querySelector('[data-response-note]')?.value || '';
 
-        btn.disabled = true;
+        respondBtns.forEach((b) => { b.disabled = true; });
         try {
           await submitDonorResponse({
             requestId: req.id,
@@ -217,6 +218,8 @@ function renderMatchingRequests() {
             donorCity: currentDonorProfile?.city || currentProfile?.city || '',
             donorLocality: currentDonorProfile?.locality || currentProfile?.locality || '',
             requesterId: req.requesterId,
+            hospitalName: req.hospitalName || '',
+            bloodGroup: req.bloodGroup || '',
             responseStatus: status,
             shareContact,
             donorPhone: shareContact ? currentProfile?.phoneNumber : null,
@@ -231,11 +234,21 @@ function renderMatchingRequests() {
           await loadDonorActivity();
         } catch (error) {
           showToast(error.message || mapFirestoreError(error), 'error');
-          btn.disabled = false;
+          respondBtns.forEach((b) => { b.disabled = false; });
         }
       });
     });
   });
+}
+
+function resolveResponseTitle(resp) {
+  const reqMatch = activeRequestsCache.find((r) => r.id === resp.requestId);
+  const hospital = resp.hospitalName || reqMatch?.hospitalName;
+  const bg = resp.bloodGroup || reqMatch?.bloodGroup;
+  if (hospital) {
+    return bg ? `${hospital} (${bg})` : hospital;
+  }
+  return `Request ID: ${resp.requestId.slice(0, 8)}...`;
 }
 
 function renderResponseHistory(responses) {
@@ -257,7 +270,7 @@ function renderResponseHistory(responses) {
         <article class="card card-compact" data-resp-id="${escapeHtml(resp.id)}">
           <div class="card-header" style="margin-bottom: 0.35rem;">
             <div>
-              <strong>Request ID: ${escapeHtml(resp.requestId.slice(0, 8))}...</strong>
+              <strong>${escapeHtml(resolveResponseTitle(resp))}</strong>
               <p class="form-hint" style="margin: 0.2rem 0 0;">
                 Submitted: ${escapeHtml(formatDateTime(resp.createdAt))} ·
                 ${resp.shareContact ? 'Contact shared with requester' : 'In-app coordination only'}
