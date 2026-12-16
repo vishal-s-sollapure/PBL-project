@@ -11,16 +11,75 @@
   </head>
   <body>
     <div id="navbar-root"></div>
+
     <main class="container dashboard-shell">
-      <div class="card">
-        <h1>Requester Dashboard</h1>
-        <p class="text-secondary">Requester dashboard scheduled in Phase 3.</p>
+      <div class="dashboard-header">
+        <div>
+          <span class="section-eyebrow">Requester Workspace</span>
+          <h1 id="requester-welcome">Loading Requester Dashboard...</h1>
+          <p class="text-secondary" style="margin-bottom: 0;">
+            Submit blood requests, review potential donor responses, and manage request status.
+          </p>
+        </div>
+        <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+          <a href="/create-request.html" class="btn btn-primary">Create Blood Request</a>
+          <a href="/find-donors.html" class="btn btn-outline">Find Donors</a>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <aside class="card">
+          <h2 class="card-title">Your Contact Profile</h2>
+          <p class="card-subtitle">Used for request coordination with your consent.</p>
+          <form id="requester-profile-form" class="form-grid mt-2" novalidate>
+            <div class="form-group">
+              <label for="req-fullName" class="form-label">Full Name</label>
+              <input type="text" id="req-fullName" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="req-phoneNumber" class="form-label">Mobile Number</label>
+              <input type="tel" id="req-phoneNumber" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="req-city" class="form-label">City</label>
+              <input type="text" id="req-city" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="req-locality" class="form-label">Area / Locality</label>
+              <input type="text" id="req-locality" class="form-control" required />
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="req-consent" />
+              <span>Share coordination updates on my requests</span>
+            </label>
+            <button type="submit" id="save-req-profile-btn" class="btn btn-secondary">
+              Save Profile
+            </button>
+          </form>
+        </aside>
+
+        <div class="form-grid">
+          <section class="card">
+            <h2 class="card-title">Active Blood Requests</h2>
+            <p class="card-subtitle">Track open requests and donor responses (Phase 3).</p>
+            <div id="active-requests-container" class="empty-state mt-2">
+              <p style="margin-bottom: 0;">Blood request creation &amp; response tracking activates in Phase 3.</p>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title">Request History</h2>
+            <div id="request-history-container" class="empty-state mt-2">
+              <p style="margin-bottom: 0;">No closed requests yet.</p>
+            </div>
+          </section>
+
+          <div id="disclaimer-root"></div>
+        </div>
       </div>
     </main>
+
     <div id="footer-root"></div>
-    <script type="module">
-      import { initAppShell } from '/js/app.js';
-      initAppShell();
-    </script>
+    <script type="module" src="/js/pages/requester-dashboard.js"></script>
   </body>
 </html>

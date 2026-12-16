@@ -11,16 +11,113 @@
   </head>
   <body>
     <div id="navbar-root"></div>
+
     <main class="container dashboard-shell">
-      <div class="card">
-        <h1>Emergency Volunteer Dashboard</h1>
-        <p class="text-secondary">Volunteer dashboard scheduled in Phase 4.</p>
+      <div class="dashboard-header">
+        <div>
+          <span class="section-eyebrow teal">Emergency Volunteer Workspace</span>
+          <h1 id="volunteer-welcome">Loading Volunteer Dashboard...</h1>
+          <p class="text-secondary" style="margin-bottom: 0;">
+            Coordinate non-medical donor outreach, hospital logistics, and request follow-ups.
+          </p>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Availability</div>
+          <div class="kpi-value" id="kpi-vol-availability" style="font-size: 1.15rem;">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Service Area</div>
+          <div class="kpi-value" id="kpi-vol-location" style="font-size: 1.05rem;">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Assistance Categories</div>
+          <div class="kpi-value" id="kpi-vol-categories" style="font-size: 1rem;">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Active Tasks</div>
+          <div class="kpi-value" id="kpi-vol-tasks">0</div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <aside class="card">
+          <h2 class="card-title">Volunteer Profile &amp; Availability</h2>
+          <p class="card-subtitle">Volunteers handle non-medical coordination only.</p>
+          <form id="volunteer-profile-form" class="form-grid mt-2" novalidate>
+            <div class="form-group">
+              <label for="vol-fullName" class="form-label">Full Name</label>
+              <input type="text" id="vol-fullName" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="vol-phoneNumber" class="form-label">Mobile Number</label>
+              <input type="tel" id="vol-phoneNumber" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="vol-city" class="form-label">City</label>
+              <input type="text" id="vol-city" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="vol-locality" class="form-label">Area / Locality</label>
+              <input type="text" id="vol-locality" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="vol-availability" class="form-label">Availability</label>
+              <select id="vol-availability" class="form-control">
+                <option value="available">Available</option>
+                <option value="busy">Currently Busy</option>
+                <option value="unavailable">Unavailable</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <span class="form-label">Assistance Categories</span>
+              <label class="checkbox-row">
+                <input type="checkbox" name="volAssistanceTypes" value="donor_coordination" />
+                <span>Donor coordination</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" name="volAssistanceTypes" value="hospital_coordination" />
+                <span>Hospital coordination</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" name="volAssistanceTypes" value="community_support" />
+                <span>Community support</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" name="volAssistanceTypes" value="request_follow_up" />
+                <span>Request follow-up</span>
+              </label>
+            </div>
+            <button type="submit" id="save-vol-profile-btn" class="btn btn-teal">
+              Save Volunteer Profile
+            </button>
+          </form>
+        </aside>
+
+        <div class="form-grid">
+          <section class="card">
+            <h2 class="card-title">Active Assistance Requests</h2>
+            <p class="card-subtitle">Coordination tasks in your area (Phase 4).</p>
+            <div id="volunteer-tasks-container" class="empty-state mt-2">
+              <p style="margin-bottom: 0;">Assistance task coordination activates in Phase 4.</p>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title">Volunteer Participation History</h2>
+            <div id="volunteer-history-container" class="empty-state mt-2">
+              <p style="margin-bottom: 0;">No completed assistance tasks yet.</p>
+            </div>
+          </section>
+
+          <div id="disclaimer-root"></div>
+        </div>
       </div>
     </main>
+
     <div id="footer-root"></div>
-    <script type="module">
-      import { initAppShell } from '/js/app.js';
-      initAppShell();
-    </script>
+    <script type="module" src="/js/pages/volunteer-dashboard.js"></script>
   </body>
 </html>

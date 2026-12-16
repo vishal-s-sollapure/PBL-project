@@ -11,16 +11,138 @@
   </head>
   <body>
     <div id="navbar-root"></div>
+
     <main class="container dashboard-shell">
-      <div class="card">
-        <h1>Donor Dashboard</h1>
-        <p class="text-secondary">Donor dashboard scheduled in Phase 2–3.</p>
+      <div class="dashboard-header">
+        <div>
+          <span class="section-eyebrow">Donor Workspace</span>
+          <h1 id="donor-welcome">Loading Donor Dashboard...</h1>
+          <p class="text-secondary" id="donor-subtitle" style="margin-bottom: 0;">
+            Manage your donor profile, availability status, and blood request responses.
+          </p>
+        </div>
+        <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+          <a href="/find-donors.html" class="btn btn-outline">Browse Donor Directory</a>
+        </div>
+      </div>
+
+      <!-- Summary KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Blood Group</div>
+          <div class="kpi-value" id="kpi-blood-group">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Availability Status</div>
+          <div class="kpi-value" id="kpi-availability" style="font-size: 1.15rem;">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Approximate Location</div>
+          <div class="kpi-value" id="kpi-location" style="font-size: 1.05rem;">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Profile Completion</div>
+          <div class="kpi-value" id="kpi-completion" style="font-size: 1.15rem;">—</div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <!-- Left Column: Profile & Availability -->
+        <aside class="form-grid">
+          <section class="card">
+            <h2 class="card-title">Update Availability</h2>
+            <p class="card-subtitle">
+              Controls whether you appear as available in donor search. Does not indicate medical eligibility.
+            </p>
+            <div class="form-group mt-2">
+              <label for="quick-availability" class="form-label">Current Status</label>
+              <select id="quick-availability" class="form-control">
+                <option value="available">Available</option>
+                <option value="temporarily_unavailable">Temporarily Unavailable</option>
+                <option value="not_donating">Not Currently Donating</option>
+              </select>
+            </div>
+            <button type="button" id="save-availability-btn" class="btn btn-primary btn-sm mt-2">
+              Save Availability
+            </button>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title">Edit Donor Profile</h2>
+            <p class="card-subtitle">Phone number stays private in your account record.</p>
+            <form id="donor-profile-form" class="form-grid mt-2" novalidate>
+              <div class="form-group">
+                <label for="profile-fullName" class="form-label">Full Name</label>
+                <input type="text" id="profile-fullName" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label for="profile-phoneNumber" class="form-label">Mobile Number</label>
+                <input type="tel" id="profile-phoneNumber" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label for="profile-bloodGroup" class="form-label">Blood Group</label>
+                <select id="profile-bloodGroup" class="form-control" required>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="profile-city" class="form-label">City</label>
+                <input type="text" id="profile-city" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label for="profile-locality" class="form-label">Area / Locality</label>
+                <input type="text" id="profile-locality" class="form-control" required />
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="profile-consent" />
+                <span>Permit coordination contact when I accept a request</span>
+              </label>
+              <button type="submit" id="save-donor-profile-btn" class="btn btn-secondary">
+                Update Profile
+              </button>
+            </form>
+          </section>
+        </aside>
+
+        <!-- Right Column: Requests & Response History -->
+        <div class="form-grid">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Relevant Blood Requests</h2>
+                <p class="card-subtitle">Open blood requests matching your group or city (Phase 3).</p>
+              </div>
+            </div>
+            <div id="matching-requests-container" class="empty-state">
+              <p style="margin-bottom: 0;">Matching blood request coordination will activate in Phase 3.</p>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Request Response History</h2>
+                <p class="card-subtitle">Your accepted and declined coordination responses.</p>
+              </div>
+            </div>
+            <div id="response-history-container" class="empty-state">
+              <p style="margin-bottom: 0;">No responses recorded yet.</p>
+            </div>
+          </section>
+
+          <div id="disclaimer-root"></div>
+        </div>
       </div>
     </main>
+
     <div id="footer-root"></div>
-    <script type="module">
-      import { initAppShell } from '/js/app.js';
-      initAppShell();
-    </script>
+    <script type="module" src="/js/pages/donor-dashboard.js"></script>
   </body>
 </html>
