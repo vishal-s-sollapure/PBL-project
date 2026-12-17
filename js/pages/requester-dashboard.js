@@ -3,7 +3,7 @@ import { requireAuthGuard } from '../utils/guards.js';
 import { updateUserProfile } from '../services/user-service.js';
 import {
   listRequestsByRequester,
-  listResponsesForRequest,
+  listResponsesByRequester,
   updateBloodRequestDetails,
   transitionBloodRequestStatus
 } from '../services/request-service.js';
@@ -306,19 +306,25 @@ function renderHistory(requests) {
 async function loadDashboardData() {
   if (!currentUser) return;
   try {
-    const allRequests = await listRequestsByRequester(currentUser.uid);
+    const [allRequests, allResponses] = await Promise.all([
+      listRequestsByRequester(currentUser.uid),
+      listResponsesByRequester(currentUser.uid)
+    ]);
     const active = allRequests.filter((r) => r.status === 'open' || r.status === 'in_progress');
     const history = allRequests.filter((r) => r.status === 'fulfilled' || r.status === 'cancelled');
 
     const responsesByReqId = new Map();
+    for (const resp of allResponses) {
+      if (!responsesByReqId.has(resp.requestId)) {
+        responsesByReqId.set(resp.requestId, []);
+      }
+      responsesByReqId.get(resp.requestId).push(resp);
+    }
+
     let totalResponses = 0;
-    await Promise.all(
-      active.map(async (req) => {
-        const resList = await listResponsesForRequest(req.id);
-        responsesByReqId.set(req.id, resList);
-        totalResponses += resList.length;
-      })
-    );
+    for (const req of active) {
+      totalResponses += (responsesByReqId.get(req.id) || []).length;
+    }
 
     kpiActive.textContent = String(active.length);
     kpiResponses.textContent = String(totalResponses);

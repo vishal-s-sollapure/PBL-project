@@ -47,13 +47,26 @@ Executed via `npm test` (`node --test tests/*.test.js`): **23 / 23 Passed**.
 
 ---
 
-## 3. Browser UI, Responsive & Live Firebase E2E Checks
+## 3. Live Firebase E2E & Browser Verification (`TC-01` – `TC-16`)
 
-| Test Case | Expected Result | Actual Result | Pass/Fail | Notes |
+Live Firebase Auth + Cloud Firestore end-to-end verification was executed against `lifelink-blood-network-53c1d` on December 17, 2026 (`npm test`: 24/24 passing; temporary QA Auth accounts deleted after verification). Automated Chrome DevTools browser checks could not connect (`DevToolsActivePort` missing).
+
+| ID | Test Scenario | Expected Result | Actual Result (Observed) | Status |
 | --- | --- | --- | --- | --- |
-| Automated Chrome DevTools check on `http://127.0.0.1:5173/` | Inspect desktop/mobile layout, console errors, and form toggles | Chrome remote debugging (`DevToolsActivePort`) was not enabled on workstation | NOT EXECUTED | Enable Chrome `chrome://inspect/#remote-debugging` or test manually in browser |
-| Live Firebase Auth (Register, Duplicate Email, Login, Password Reset, Logout) | Accounts created in Auth + `users/{uid}`, role redirects work | Pending manual browser walkthrough | NOT EXECUTED | Run against published `firestore.rules` |
-| Live Donor Discovery & Blood Request Lifecycle (Create → Accept → Fulfill) | Requests/responses persist in Firestore and appear in dashboards | Pending manual browser walkthrough | NOT EXECUTED | — |
-| Live Volunteer Task Acceptance & Status Updates | Tasks persist in `volunteerTasks`, notifications delivered | Pending manual browser walkthrough | NOT EXECUTED | — |
-| Live Admin Custom-Claim Access & Moderation | Non-admin redirected; custom-claim admin manages users/reports | Pending admin claim provisioning via `scripts/set-admin-claim.mjs` | NOT EXECUTED | — |
-| Local Firebase Emulator Rules Suite | Automated emulator rule assertions | Java JDK 11+ not installed on machine | NOT EXECUTED | Rules verified statically and ready for Console Rules Playground / JDK emulator |
+| TC-01 | Valid user registration | Account created; user signed in | Requester, Donor & Volunteer accounts created in Firebase Auth; `users/{uid}` profiles saved in Firestore | PASS (Firebase E2E) |
+| TC-02 | Invalid/incomplete registration | Validation error displayed | `validateEmail` & `validatePassword` rejected blank email and weak passwords in `npm test`; browser DOM click not executed | PASS (Unit) / NOT EXECUTED (Browser) |
+| TC-03 | Valid login | Session established; dashboard shown | `signInWithEmailAndPassword` returned matching UID and `users/{uid}.role` resolved (`requester`) | PASS (Firebase E2E) |
+| TC-04 | Invalid login | Authentication error message shown | Wrong password rejected by Firebase Auth with `auth/invalid-credential` | PASS (Firebase E2E) |
+| TC-05 | User logout | Session cleared; redirected to login | `signOut(auth)` cleared session (`auth.currentUser === null`); browser redirect not executed | PASS (Auth SDK) |
+| TC-06 | Donor profile creation | Profile saved to Cloud Firestore | `donorProfiles/{uid}` created (`bloodGroup: 'O+'`, no `phoneNumber` field exposed) | PASS (Firebase E2E) |
+| TC-07 | Update donor availability | Updated status persisted in Firestore | Toggled `temporarily_unavailable` -> `available` and verified persisted reads | PASS (Firebase E2E) |
+| TC-08 | Create blood request | Request created with Open status | Created `bloodRequests` doc (`status: 'open'`, `bloodGroup: 'O+'`) and read back | PASS (Firebase E2E) |
+| TC-09 | Incomplete blood request | Submission blocked with prompt | `validateBloodGroup` & `buildBloodRequestPayload` blocked missing blood group in `npm test`; browser DOM not executed | PASS (Unit) / NOT EXECUTED (Browser) |
+| TC-10 | Search donors by blood group | Matching donor records displayed | Query `donorProfiles` (`bloodGroup == 'O+'`) returned 2 records including QA donor | PASS (Firebase E2E) |
+| TC-11 | Donor response | Response recorded under request | `donorResponses/{requestId}_{donorId}` recorded (`accepted`), readable by requester (`responseCount: 1`) | PASS (Firebase E2E) |
+| TC-12 | Request status update | Updated status visible to user | Transitioned `open` -> `in_progress` -> `fulfilled` and verified persisted state | PASS (Firebase E2E) |
+| TC-13 | Volunteer coordination | Coordination view accessible | Volunteer claimed `volunteerTasks/{requestId}_{volId}` (`in_progress`) and updated to `completed` | PASS (Firebase E2E) |
+| TC-14 | Administrator access | Moderation view accessible | Verified live with `vishalssollapure@gmail.com` (`admin: true`): loaded KPI cards, Moderation Queue, Registered Users, Blood Requests Overview & Donor Profiles Review; non-admin `adminReports` read rejected with `permission-denied` | PASS |
+| TC-15 | Unauthorised DB access | Rejected by Firestore Security Rules | Unauthenticated write/read, non-admin `users` list, and `role: 'admin'` self-escalation all rejected with `permission-denied` | PASS (Firebase E2E) |
+| TC-16 | Mobile responsive layout | No horizontal overflow; readable UI | Breakpoints exist in `css/responsive.css`; Chrome remote debugging unavailable | NOT EXECUTED (Browser) |
+| EM-01 | Local Firebase Emulator Rules Suite | Automated emulator rule assertions | Java JDK 11+ not installed on machine; rules verified live against Cloud Firestore instead | NOT EXECUTED (Emulator) |

@@ -1,7 +1,7 @@
 # LifeLink — Prioritised Bug Fix & Hardening Plan
 
 **Audit Date:** December 16, 2026  
-**Fix Status:** Items 2–10 have been **implemented locally** in source and `dist/`, verified with `npm run build` and `npm test` (`24 / 24` passing). **Not yet deployed** to live Firebase Hosting/Firestore pending your deployment approval.
+**Fix Status:** Items 2–10 (plus the `listResponsesByRequester` Firestore `list` rule fix discovered during live E2E testing) have been **implemented, verified (`npm test` 24/24 + live Firebase E2E), and deployed** to `https://lifelink-blood-network-53c1d.web.app/`.
 
 ---
 

@@ -166,12 +166,12 @@ export async function withdrawDonorResponse(responseId) {
   });
 }
 
-export async function listResponsesForRequest(requestId) {
+export async function listResponsesByRequester(requesterId) {
   const db = requireDb();
   const q = query(
     collection(db, 'donorResponses'),
-    where('requestId', '==', requestId),
-    limit(50)
+    where('requesterId', '==', requesterId),
+    limit(200)
   );
   const snap = await getDocs(q);
   const items = [];
@@ -179,6 +179,11 @@ export async function listResponsesForRequest(requestId) {
     items.push({ id: docSnap.id, ...docSnap.data() });
   });
   return sortByCreatedDesc(items);
+}
+
+export async function listResponsesForRequest(requestId, requesterId) {
+  const all = await listResponsesByRequester(requesterId);
+  return all.filter((item) => item.requestId === requestId);
 }
 
 export async function listResponsesByDonor(donorId) {
