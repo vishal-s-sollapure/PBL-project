@@ -71,7 +71,7 @@ test('buildDonorProfilePayload omits phone/email and normalizes location keys', 
 test('buildVolunteerProfilePayload filters assistance types and requires at least one', () => {
   const payload = buildVolunteerProfilePayload({
     userId: 'vol-1',
-    displayName: 'Darshan S',
+    displayName: 'Dharshan S',
     assistanceTypes: ['donor_coordination', 'invalid_medical_task'],
     city: 'Bengaluru',
     locality: 'Hebbal',
@@ -83,7 +83,7 @@ test('buildVolunteerProfilePayload filters assistance types and requires at leas
     () =>
       buildVolunteerProfilePayload({
         userId: 'vol-1',
-        displayName: 'Darshan S',
+        displayName: 'Dharshan S',
         assistanceTypes: [],
         city: 'Bengaluru',
         locality: 'Hebbal',

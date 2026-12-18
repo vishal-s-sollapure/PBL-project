@@ -140,6 +140,6 @@ See [docs/testing-report.md](docs/testing-report.md) for executed automated test
 ## 16. Team Contributions
 
 1. **Vishal S Sollapure** — Frontend architecture, responsive CSS design system, reusable UI components, overall integration.
-2. **Vinay M Toragol** — Firebase Authentication, user/donor profile workflows, route guards.
+2. **Vinay M Toragal** — Firebase Authentication, user/donor profile workflows, route guards.
 3. **Akash M Hosatti** — Blood request lifecycle, donor discovery filtering, volunteer task workflows.
-4. **Darshan S** — Automated tests, Firestore Security Rules, deployment setup, and project documentation.
+4. **Dharshan S** — Automated tests, Firestore Security Rules, deployment setup, and project documentation.

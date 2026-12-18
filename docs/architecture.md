@@ -41,9 +41,9 @@ There is no custom Node/Express/Python backend server. All client-to-database co
 
 ### Module Ownership (4-Member PBL Team)
 1. **Vishal S Sollapure:** Frontend architecture, CSS design system, reusable UI components, integration.
-2. **Vinay M Toragol:** Firebase Auth, user profiles, donor profile workflows.
+2. **Vinay M Toragal:** Firebase Auth, user profiles, donor profile workflows.
 3. **Akash M Hosatti:** Blood request management, donor discovery filters, volunteer workflow.
-4. **Darshan S:** Testing, Firestore Security Rules, Firebase Hosting deployment, documentation.
+4. **Dharshan S:** Testing, Firestore Security Rules, Firebase Hosting deployment, documentation.
 
 ## 3. Key Architectural Decisions
 
